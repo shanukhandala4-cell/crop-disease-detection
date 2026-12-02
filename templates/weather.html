@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather Forecast & Analytics</title>
+<style>
+:root{--p:#1b6b3a;--pc:#b7f1c1;--sc:#eef2e8;--sch:#e3e9dc;--tv:#424940;--o:#c2c9bd}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,system-ui,"Noto Sans Devanagari",sans-serif;background:#f8f9fa;color:#191d17}
+button,select,input{font:inherit}button{cursor:pointer;border:0}a{color:inherit;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#fff;border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:40}
+h1{font-size:20px;margin:0;font-weight:600}
+#kBtn{background:linear-gradient(90deg,#fb923c,#f97316);color:#fff;border-radius:20px;padding:8px 18px;font-weight:700;font-size:14px}
+main{max-width:920px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--sc);border-radius:24px;padding:20px;margin-bottom:16px;box-shadow:0 4px 8px #0001}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select{border:1px solid var(--o);border-radius:14px;padding:10px 14px;background:#fff;min-width:0}input{flex:1}
+.btn{background:var(--p);color:#fff;border-radius:20px;padding:10px 18px;font-weight:500}.btn.o{background:#fff;color:var(--p);border:1px solid var(--o)}
+.big{font-size:52px;margin:0}.sub{color:var(--tv);font-size:14px}.stats{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px}
+.adv{border-radius:14px;padding:12px 14px;margin-top:10px;background:#fff;border-left:6px solid #16a34a;font-size:14px;line-height:1.5}.adv.w{border-color:#e8710a;background:#fff7ed}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.day{background:#fff;border-radius:18px;padding:12px;text-align:center;font-size:13px}.day .e{font-size:30px}
+.bar{height:8px;border-radius:4px;background:var(--sch);overflow:hidden;margin:4px 0 8px}.bar i{display:block;height:100%;background:#2563eb}
+#res{margin-top:8px}.res button{display:block;width:100%;text-align:left;background:#fff;border-radius:12px;padding:10px 14px;margin-top:6px}
+</style>
+<link rel="stylesheet" href="/static/css/theme.css">
+</head>
+<body>
+<header><h1><a href="/">← <span data-t="back"></span></a></h1><div class="hr" id="hr"><button id="kBtn" style="display:none"></button></div></header>
+<main>
+  <div class="card">
+    <h2 style="margin:0 0 10px">⛅ <span data-t="title"></span></h2>
+    <div class="row"><input id="city" data-tp="ph"><button class="btn" id="find" data-t="find"></button><button class="btn o" id="gps" data-t="gps"></button></div>
+    <div id="res" class="res"></div>
+  </div>
+  <div class="card" id="now"></div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0" data-t="advT"></h3>
+      <label class="sub"><span data-t="cropL"></span> <select id="crop"></select></label></div>
+    <div id="adv"></div><p class="sub" style="margin:12px 0 0" data-t="note"></p>
+  </div>
+  <div class="card"><h3 style="margin:0 0 12px" data-t="fc"></h3><div class="days" id="days"></div></div>
+</main>
+<script src="/static/js/auth.js"></script>
+<script src="/static/js/chat.js"></script>
+<script src="/static/js/nav.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const T={en:{back:"Home",kisan:"🇮🇳 किसान मोड",title:"Weather Forecast & Analytics",ph:"Search a city or village",find:"Find",gps:"📍 My location",
+ advT:"🌱 Crop Advisory",cropL:"Crop:",all:"All crops",note:"These are simple rule-based indicators from the forecast, not a guarantee. Always check your crop in the field.",
+ fc:"7-Day Forecast",hum:"Humidity",wind:"Wind",rain:"Rain chance",feels:"Right now",yourLoc:"Your location",err:"Weather is not available right now. Check your internet connection.",
+ none:"No place found.",g0:"Clear sky",g1:"Partly cloudy",g2:"Cloudy",g3:"Fog",g4:"Drizzle",g5:"Rain",g6:"Snow",g7:"Thunderstorm",
+ a_lb:"High late blight risk (cool and humid). Inspect leaves daily, keep them dry and avoid evening watering.",
+ a_fung:"Wet or very humid weather favours fungal diseases. Avoid overhead watering and keep good air flow between plants.",
+ a_heat:"Extreme heat. Water early morning or evening and mulch the soil to keep it cool.",a_flower:"Above 35 °C flowers can drop. Provide shade or water more often.",
+ a_frost:"Frost risk tonight. Cover young plants and irrigate lightly in the evening.",a_wind:"Strong wind: avoid spraying today.",a_rain:"Rain is likely: postpone spraying and fertilizer.",
+ a_irr:"Hot and dry for the next 3 days: irrigate in the early morning.",a_ok:"Conditions look good for normal crop care."},
+hi:{back:"होम",kisan:"🇬🇧 English",title:"मौसम पूर्वानुमान और विश्लेषण",ph:"शहर या गाँव खोजें",find:"खोजें",gps:"📍 मेरा स्थान",
+ advT:"🌱 फसल सलाह",cropL:"फसल:",all:"सभी फसलें",note:"ये मौसम पूर्वानुमान पर आधारित सरल संकेत हैं, पक्की गारंटी नहीं। अपनी फसल खेत में ज़रूर जाँचें।",
+ fc:"7 दिन का पूर्वानुमान",hum:"नमी",wind:"हवा",rain:"बारिश की संभावना",feels:"अभी",yourLoc:"आपका स्थान",err:"अभी मौसम उपलब्ध नहीं है। इंटरनेट कनेक्शन जाँचें।",
+ none:"कोई जगह नहीं मिली।",g0:"साफ़ आसमान",g1:"हल्के बादल",g2:"बादल छाए",g3:"कोहरा",g4:"फुहार",g5:"बारिश",g6:"बर्फ़बारी",g7:"आंधी-बारिश",
+ a_lb:"पछेती झुलसा (लेट ब्लाइट) का खतरा ज़्यादा है (ठंड और नमी)। रोज़ पत्ते जाँचें, उन्हें सूखा रखें और शाम को पानी न दें।",
+ a_fung:"गीला या बहुत नमी वाला मौसम फफूंद रोगों को बढ़ाता है। ऊपर से पानी न दें और पौधों के बीच हवा चलने दें।",
+ a_heat:"बहुत गर्मी है। सुबह या शाम को पानी दें और मिट्टी पर मल्च बिछाएं।",a_flower:"35 °C से ऊपर फूल झड़ सकते हैं। छाँव करें या ज़्यादा बार पानी दें।",
+ a_frost:"आज रात पाले का खतरा है। छोटे पौधे ढकें और शाम को हल्की सिंचाई करें।",a_wind:"तेज़ हवा है: आज छिड़काव न करें।",a_rain:"बारिश की संभावना है: छिड़काव और खाद टाल दें।",
+ a_irr:"अगले 3 दिन गर्म और सूखे रहेंगे: सुबह जल्दी सिंचाई करें।",a_ok:"सामान्य फसल देखभाल के लिए मौसम ठीक है।"}};
+let L=localStorage.getItem('lang')==='hi'?'hi':'en',W=null,CROPS=[],
+ LOC=JSON.parse(localStorage.getItem('loc')||'null')||{lat:{{ lat }},lon:{{ lon }},label:'{{ city }}'};
+const t=k=>T[L][k],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const grp=c=>c===0?0:c<=2?1:c===3?2:c<=48?3:c<=57?4:c<=67||(c>=80&&c<=82)?5:c<=77||c>=85&&c<=86?6:7;
+const EM=['☀️','⛅','☁️','🌫️','🌦️','🌧️','❄️','⛈️'];
+const place=()=>LOC.label==='Your location'?t('yourLoc'):(L==='hi'&&LOC.label==='Bhopal'?'भोपाल':LOC.label);
+
+function advise(crop){
+  const d0=W.days[0],tmean=(d0.tmax+d0.tmin)/2,rain3=Math.max(...W.days.slice(0,3).map(x=>x.rain)),h=W.now.h,A=[];
+  const has=l=>!crop||l.includes(crop);
+  if(has(['Tomato','Potato'])&&h>=80&&tmean>=10&&tmean<=25)A.push('a_lb');
+  else if(h>=85||rain3>=60)A.push('a_fung');
+  if(d0.tmax>=38)A.push('a_heat');else if(has(['Tomato','Pepper, bell'])&&crop&&d0.tmax>=35)A.push('a_flower');
+  if(d0.tmin<=4&&has(['Tomato','Potato','Pepper, bell','Squash','Corn (maize)','Soybean']))A.push('a_frost');
+  if(d0.wind>=20)A.push('a_wind');
+  if(d0.rain>=60)A.push('a_rain');
+  if(rain3<30&&d0.tmax>=32)A.push('a_irr');
+  if(!A.length)return `<div class="adv">${t('a_ok')}</div>`;
+  return A.map(k=>`<div class="adv w">⚠️ ${t(k)}</div>`).join('');
+}
+function render(){
+  if(!W)return;const n=W.now;
+  $('now').innerHTML=`<div class="sub">${t('feels')} — <b>${esc(place())}</b></div><p class="big">${EM[grp(n.c)]} ${Math.round(n.t)}°C</p><div class="sub">${t('g'+grp(n.c))}</div>
+   <div class="stats"><div class="sub">💧 ${t('hum')}: <b>${n.h}%</b></div><div class="sub">💨 ${t('wind')}: <b>${Math.round(n.w)} km/h</b></div><div class="sub">🌧️ ${t('rain')}: <b>${W.days[0].rain}%</b></div></div>`;
+  $('adv').innerHTML=advise($('crop').value);
+  $('days').innerHTML=W.days.map(d=>`<div class="day"><b>${new Date(d.date).toLocaleDateString(L==='hi'?'hi-IN':'en-IN',{weekday:'short',day:'numeric',month:'short'})}</b>
+   <div class="e">${EM[grp(d.c)]}</div><div>${Math.round(d.tmax)}° / ${Math.round(d.tmin)}°</div>
+   <div class="sub">🌧️ ${d.rain}%</div><div class="bar"><i style="width:${d.rain}%"></i></div><div class="sub">💧 ${d.hum}% &nbsp; 💨 ${Math.round(d.wind)}</div></div>`).join('');
+}
+function fillCrops(){const v=$('crop').value;$('crop').innerHTML=`<option value="">${t('all')}</option>`+CROPS.map(c=>`<option value="${esc(c.key)}">${c.emoji} ${esc(L==='hi'?c.name_hi:c.name)}</option>`).join('');$('crop').value=v}
+function apply(){
+  document.documentElement.lang=L;localStorage.setItem('lang',L);if(window.authLang)authLang();
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
+  $('kBtn').textContent=t('kisan');fillCrops();render();
+}
+async function load(){
+  try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${LOC.lat}&longitude=${LOC.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`+
+    `&hourly=relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&forecast_days=7&timezone=auto`;
+    const j=await (await fetch(u)).json(),c=j.current,hr=j.hourly.relative_humidity_2m;
+    W={now:{t:c.temperature_2m,h:c.relative_humidity_2m,w:c.wind_speed_10m,c:c.weather_code},
+      days:j.daily.time.map((d,i)=>{const s=hr.slice(i*24,i*24+24);return{date:d,c:j.daily.weather_code[i],tmax:j.daily.temperature_2m_max[i],tmin:j.daily.temperature_2m_min[i],
+        rain:j.daily.precipitation_probability_max[i]||0,wind:j.daily.wind_speed_10m_max[i],hum:Math.round(s.reduce((a,b)=>a+b,0)/s.length)}})};
+    render();
+  }catch(e){$('now').innerHTML=`<p>${t('err')}</p>`}
+}
+function setLoc(lat,lon,label){LOC={lat,lon,label};localStorage.setItem('loc',JSON.stringify(LOC));$('res').innerHTML='';load()}
+$('kBtn').onclick=()=>{L=L==='hi'?'en':'hi';apply()};$('crop').onchange=render;
+$('gps').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>setLoc(p.coords.latitude,p.coords.longitude,'Your location'),()=>alert(t('err')),{timeout:6000}):alert(t('err'));
+async function find(){const q=$('city').value.trim();if(!q)return;
+  try{const j=await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=${L}`)).json();
+    $('res').innerHTML=(j.results||[]).map((r,i)=>`<button data-i="${i}">${esc(r.name)}${r.admin1?', '+esc(r.admin1):''}, ${esc(r.country||'')}</button>`).join('')||`<p class="sub">${t('none')}</p>`;
+    $('res').querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=j.results[b.dataset.i];setLoc(r.latitude,r.longitude,r.name)});
+  }catch(e){$('res').innerHTML=`<p class="sub">${t('err')}</p>`}}
+$('find').onclick=find;$('city').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)find()});
+fetch('/api/crops').then(r=>r.json()).then(c=>{CROPS=c;fillCrops()}).catch(()=>{});
+apply();load();
+document.addEventListener('langchange',()=>{L=localStorage.getItem('lang')==='hi'?'hi':'en';apply();});
+</script>
+</body>
+</html>

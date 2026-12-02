@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Post</title>
+<style>
+:root{--p:#1b6b3a;--pc:#b7f1c1;--sc:#eef2e8;--sch:#e3e9dc;--tv:#424940;--o:#c2c9bd}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,system-ui,"Noto Sans Devanagari",sans-serif;background:#f8f9fa;color:#191d17}
+button{font:inherit;cursor:pointer;border:0}a{color:inherit;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#fff;border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:40}
+h1{font-size:20px;margin:0;font-weight:600}
+#kBtn{background:linear-gradient(90deg,#fb923c,#f97316);color:#fff;border-radius:20px;padding:8px 18px;font-weight:700;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--sc);border-radius:24px;padding:16px;margin-bottom:14px;box-shadow:0 4px 8px #0001}
+.btn{background:var(--p);color:#fff;border-radius:20px;padding:10px 18px;font-weight:500}.btn.o{background:#fff;color:var(--p);border:1px solid var(--o)}
+.sub{color:var(--tv);font-size:14px}.chip{background:var(--pc);color:#00210b;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px}
+.item{display:flex;gap:14px;align-items:center}.item img,.item .ph{width:76px;height:76px;border-radius:16px;object-fit:cover;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.sec{border-radius:16px;padding:14px;margin-top:12px}.sec h4{margin:0 0 6px;font-weight:600}.sec p{margin:0;font-size:14px;line-height:1.55}
+.bar{height:8px;border-radius:4px;background:var(--sch);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--p)}
+.big{width:100%;border-radius:20px;aspect-ratio:4/3;object-fit:cover;margin:10px 0}
+</style><style>input,select,textarea{font:inherit;border:1px solid var(--o);border-radius:14px;padding:10px 14px;background:#fff;width:100%;margin-top:6px}label{font-size:14px;color:var(--tv);display:block;margin-top:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{padding:8px 6px;border-bottom:1px solid var(--sch);text-align:left}
+.badge{background:#1b6b3a;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;margin-left:6px}dialog{border:0;border-radius:28px;padding:22px;max-width:520px;width:94%}dialog::backdrop{background:#0008}
+.pill{display:inline-block;background:var(--pc);border-radius:8px;padding:2px 8px;font-size:12px;margin-right:6px}.warn{background:#fff7ed;border-left:6px solid #e8710a;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}</style>
+<link rel="stylesheet" href="/static/css/theme.css">
+</head><body>
+<header><h1><a href="/community">← <span data-t="back"></span></a></h1><div class="hr" id="hr"><button id="kBtn" style="display:none"></button></div></header>
+<main id="main"></main>
+<script src="/static/js/auth.js"></script>
+<script src="/static/js/chat.js"></script>
+<script src="/static/js/nav.js"></script>
+<script>
+const PID={{ pid }};
+const T={en:{back:"Community",kisan:"🇮🇳 किसान मोड",replies:"Replies",none:"No replies yet.",reply:"Write a reply...",send:"Reply",signIn:"Sign in to reply",del:"Delete",expert:"Expert",nf:"This post was not found.",e_x:"Something went wrong. Please try again.",ask:"Delete this?"},
+hi:{back:"समुदाय",kisan:"🇬🇧 English",replies:"जवाब",none:"अभी कोई जवाब नहीं है।",reply:"अपना जवाब लिखें...",send:"जवाब दें",signIn:"जवाब देने के लिए साइन इन करें",del:"हटाएं",expert:"विशेषज्ञ",nf:"यह पोस्ट नहीं मिली।",e_x:"कुछ गड़बड़ हुई। कृपया दोबारा कोशिश करें।",ask:"क्या इसे हटाना है?"}};
+const $=id=>document.getElementById(id);
+let L=localStorage.getItem('lang')==='hi'?'hi':'en';const t=k=>T[L][k];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=d=>new Date(d).toLocaleString(L==='hi'?'hi-IN':'en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function apply(){document.documentElement.lang=L;localStorage.setItem('lang',L);document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));$('kBtn').textContent=t('kisan');if(window.authLang)authLang();draw()}
+$('kBtn').onclick=()=>{L=L==='hi'?'en':'hi';apply()};
+const EXTRA="";
+let P=null,draft='';
+const who=x=>`<b>${esc(x.author)}</b>${x.expert?`<span class="badge">✔ ${t('expert')}</span>`:''}`;
+function draw(){
+  if(!P){$('main').innerHTML=`<div class="card"><p>${t('nf')}</p></div>`;return}
+  const keep=$('rb')?$('rb').value:draft;
+  $('main').innerHTML=`<div class="card"><h2 style="margin:0 0 6px">${esc(P.title)}</h2><div class="sub">${who(P)} · ${fmt(P.created)}${P.crop?' · <span class="pill">'+esc(P.crop)+'</span>':''}${P.place?' · 📍 '+esc(P.place):''}</div>
+   <p style="white-space:pre-wrap;line-height:1.6">${esc(P.body)}</p>${P.image?`<img class="big" src="${esc(P.image)}">`:''}${P.mine?`<button class="btn o" id="dp">${t('del')}</button>`:''}</div>
+   <h3>${t('replies')} (${P.comments.length})</h3>${P.comments.length?P.comments.map(c=>`<div class="card"><div class="sub">${who(c)} · ${fmt(c.created)}</div><p style="white-space:pre-wrap;margin:6px 0 0">${esc(c.body)}</p>${c.mine?`<button class="btn o" data-c="${c.id}" style="margin-top:8px">${t('del')}</button>`:''}</div>`).join(''):`<p class="sub">${t('none')}</p>`}
+   <div class="card">${Auth.user?`<textarea id="rb" rows="3" maxlength="1000" placeholder="${t('reply')}">${esc(keep)}</textarea><button class="btn" id="rs" style="margin-top:10px">${t('send')}</button>`:`<button class="btn" id="rl">${t('signIn')}</button>`}</div>`;
+  const rs=$('rs');if(rs)rs.onclick=reply;const rl=$('rl');if(rl)rl.onclick=()=>Auth.open();
+  const dp=$('dp');if(dp)dp.onclick=async()=>{if(confirm(t('ask'))){await fetch('/api/posts/'+PID,{method:'DELETE'});location.href='/community'}};
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{if(confirm(t('ask'))){await fetch('/api/comments/'+b.dataset.c,{method:'DELETE'});load()}});
+}
+async function reply(){const b=$('rb').value.trim();if(!b)return;
+  try{const r=await fetch(`/api/posts/${PID}/comments`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({body:b})});
+    if(r.status===401){draft=b;Auth.open();return}draft='';await load()}catch(e){alert(t('e_x'))}}
+async function load(){try{const r=await fetch('/api/posts/'+PID);P=r.ok?await r.json():null}catch(e){P=null}draw()}
+document.addEventListener('authchange',load);apply();load();
+document.addEventListener('langchange',()=>{L=localStorage.getItem('lang')==='hi'?'hi':'en';apply();});
+</script></body></html>

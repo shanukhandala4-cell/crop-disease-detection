@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Community</title>
+<style>
+:root{--p:#1b6b3a;--pc:#b7f1c1;--sc:#eef2e8;--sch:#e3e9dc;--tv:#424940;--o:#c2c9bd}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,system-ui,"Noto Sans Devanagari",sans-serif;background:#f8f9fa;color:#191d17}
+button{font:inherit;cursor:pointer;border:0}a{color:inherit;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#fff;border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:40}
+h1{font-size:20px;margin:0;font-weight:600}
+#kBtn{background:linear-gradient(90deg,#fb923c,#f97316);color:#fff;border-radius:20px;padding:8px 18px;font-weight:700;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--sc);border-radius:24px;padding:16px;margin-bottom:14px;box-shadow:0 4px 8px #0001}
+.btn{background:var(--p);color:#fff;border-radius:20px;padding:10px 18px;font-weight:500}.btn.o{background:#fff;color:var(--p);border:1px solid var(--o)}
+.sub{color:var(--tv);font-size:14px}.chip{background:var(--pc);color:#00210b;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px}
+.item{display:flex;gap:14px;align-items:center}.item img,.item .ph{width:76px;height:76px;border-radius:16px;object-fit:cover;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.sec{border-radius:16px;padding:14px;margin-top:12px}.sec h4{margin:0 0 6px;font-weight:600}.sec p{margin:0;font-size:14px;line-height:1.55}
+.bar{height:8px;border-radius:4px;background:var(--sch);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--p)}
+.big{width:100%;border-radius:20px;aspect-ratio:4/3;object-fit:cover;margin:10px 0}
+</style><style>input,select,textarea{font:inherit;border:1px solid var(--o);border-radius:14px;padding:10px 14px;background:#fff;width:100%;margin-top:6px}label{font-size:14px;color:var(--tv);display:block;margin-top:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{padding:8px 6px;border-bottom:1px solid var(--sch);text-align:left}
+.badge{background:#1b6b3a;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;margin-left:6px}dialog{border:0;border-radius:28px;padding:22px;max-width:520px;width:94%}dialog::backdrop{background:#0008}
+.pill{display:inline-block;background:var(--pc);border-radius:8px;padding:2px 8px;font-size:12px;margin-right:6px}.warn{background:#fff7ed;border-left:6px solid #e8710a;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}</style>
+<link rel="stylesheet" href="/static/css/theme.css">
+</head><body>
+<header><h1><a href="/">← <span data-t="back"></span></a></h1><div class="hr" id="hr"><button id="kBtn" style="display:none"></button></div></header>
+<main id="main"></main>
+<dialog id="dlg"><h3 style="margin:0 0 4px" data-t="newPost"></h3><input id="pt" maxlength="120"><textarea id="pb" rows="5" maxlength="2000" style="margin-top:10px"></textarea>
+<label id="ll"></label><div id="locSel" style="margin-top:6px;font-weight:600"></div><div class="row" style="margin-top:6px"><input id="lq" style="margin:0"><button class="btn o" id="lgps" style="flex:none"></button></div><div id="lres"></div>
+<label id="lc"></label><select id="pc"></select><label id="lp"></label><input type="file" id="pf" accept="image/*">
+<div style="text-align:right;margin-top:16px"><button class="btn o" id="pNo"></button> <button class="btn" id="pOk"></button></div></dialog>
+<script src="/static/js/auth.js"></script>
+<script src="/static/js/chat.js"></script>
+<script src="/static/js/nav.js"></script>
+<script>
+const T={en:{back:"Home",kisan:"🇮🇳 किसान मोड",title:"Community",newPost:"✍️ New post",all:"All crops",search:"Search posts",none:"No posts yet. Be the first to ask a question!",
+ pLoc:"Location (required)",lqPh:"Search your village or city",lgps:"📍 Use my location",lerr:"Please choose your location.",lnone:"No place found.",lgerr:"Could not get your location. Please search for your place.",pTitle:"Title",pBody:"Describe your problem or share your advice",pCrop:"Crop (optional)",pPhoto:"Photo (optional)",post:"Post",cancel:"Cancel",replies:"replies",expert:"Expert",e:"Please write a title and a description.",e_x:"Something went wrong. Please try again."},
+hi:{back:"होम",kisan:"🇬🇧 English",title:"समुदाय",newPost:"✍️ नई पोस्ट",all:"सभी फसलें",search:"पोस्ट खोजें",none:"अभी कोई पोस्ट नहीं है। पहला सवाल आप पूछें!",
+ pLoc:"स्थान (ज़रूरी)",lqPh:"अपना गाँव या शहर खोजें",lgps:"📍 मेरा स्थान लें",lerr:"कृपया अपना स्थान चुनें।",lnone:"कोई जगह नहीं मिली।",lgerr:"आपका स्थान नहीं मिला। कृपया अपनी जगह खोजें।",pTitle:"शीर्षक",pBody:"अपनी समस्या बताएं या अपनी सलाह साझा करें",pCrop:"फसल (वैकल्पिक)",pPhoto:"फोटो (वैकल्पिक)",post:"पोस्ट करें",cancel:"रद्द करें",replies:"जवाब",expert:"विशेषज्ञ",e:"कृपया शीर्षक और विवरण लिखें।",e_x:"कुछ गड़बड़ हुई। कृपया दोबारा कोशिश करें।"}};
+const $=id=>document.getElementById(id);
+let L=localStorage.getItem('lang')==='hi'?'hi':'en';const t=k=>T[L][k];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=d=>new Date(d).toLocaleString(L==='hi'?'hi-IN':'en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function apply(){document.documentElement.lang=L;localStorage.setItem('lang',L);document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));$('kBtn').textContent=t('kisan');if(window.authLang)authLang();draw()}
+$('kBtn').onclick=()=>{L=L==='hi'?'en':'hi';apply()};
+const EXTRA="";
+let POSTS=[],CROPS=[],PLACE='';
+try{const sv=JSON.parse(localStorage.getItem('loc')||'null');if(sv&&sv.label&&sv.label!=='Your location')PLACE=sv.label}catch(e){}
+function showPlace(){$('locSel').textContent=PLACE?'📍 '+PLACE:''}
+$('lgps').onclick=()=>{if(!navigator.geolocation){alert(t('lgerr'));return}
+  navigator.geolocation.getCurrentPosition(async p=>{try{const j=await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&localityLanguage=en`)).json();
+    PLACE=[j.city||j.locality,j.principalSubdivision].filter(Boolean).join(', ');if(!PLACE)throw 0;showPlace()}catch(e){alert(t('lgerr'))}},()=>alert(t('lgerr')),{timeout:8000})};
+async function findPlace(){const q=$('lq').value.trim();if(!q)return;
+  try{const j=await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=${L}`)).json();
+    $('lres').innerHTML=(j.results||[]).map((r,i)=>`<button class="btn o" style="display:block;width:100%;text-align:left;margin-top:6px" data-i="${i}">${esc(r.name)}${r.admin1?', '+esc(r.admin1):''}</button>`).join('')||`<p class="sub">${t('lnone')}</p>`;
+    $('lres').querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=j.results[b.dataset.i];PLACE=r.name+(r.admin1?', '+r.admin1:'');$('lres').innerHTML='';$('lq').value='';showPlace()})}catch(e){$('lres').innerHTML=`<p class="sub">${t('lgerr')}</p>`}}
+$('lq').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)findPlace()});
+function draw(){
+  const h=L==='hi',cv=$('fcrop')?$('fcrop').value:'';
+  $('main').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${t('title')}</h2><button class="btn" id="np">${t('newPost')}</button></div>
+   <div class="row" style="margin-top:12px"><input id="fq" placeholder="${t('search')}" value="${esc($('fq')?$('fq').value:'')}"><select id="fcrop"><option value="">${t('all')}</option>${CROPS.map(c=>`<option value="${esc(c.key)}">${c.emoji} ${esc(h?c.name_hi:c.name)}</option>`).join('')}</select></div>
+   <div style="margin-top:14px">${POSTS.length?POSTS.map(p=>`<a href="/community/${p.id}" class="card" style="display:block"><b>${esc(p.title)}</b>${p.expert?`<span class="badge">✔ ${t('expert')}</span>`:''}
+    <div class="sub" style="margin:4px 0">${esc(p.snippet)}${p.snippet.length>=140?'…':''}</div><div class="sub">${p.crop?'<span class="pill">'+esc(p.crop)+'</span>':''}${p.place?'📍 '+esc(p.place)+' · ':''}${esc(p.author)} · ${fmt(p.created)} · 💬 ${p.n} ${t('replies')}</div></a>`).join(''):`<div class="card"><p>${t('none')}</p></div>`}</div>`;
+  $('fcrop').value=cv;$('np').onclick=()=>Auth.user?$('dlg').showModal():Auth.open();
+  $('fq').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)load()};$('fcrop').onchange=load;
+}
+async function load(){
+  const q=new URLSearchParams({q:$('fq')?$('fq').value:'',crop:$('fcrop')?$('fcrop').value:''});
+  try{POSTS=await (await fetch('/api/posts?'+q)).json()}catch(e){POSTS=[]}draw();
+}
+async function submit(){
+  if(!PLACE){alert(t('lerr'));return}
+  if(!$('pt').value.trim()||!$('pb').value.trim()){alert(t('e'));return}
+  const fd=new FormData();fd.append('title',$('pt').value);fd.append('body',$('pb').value);fd.append('crop',$('pc').value);fd.append('place',PLACE);if($('pf').files[0])fd.append('file',$('pf').files[0]);
+  try{const r=await fetch('/api/posts',{method:'POST',body:fd});const j=await r.json();if(!j.ok){if(r.status===401)Auth.open();else alert(t('e'));return}location.href='/community/'+j.id}catch(e){alert(t('e_x'))}
+}
+document.addEventListener('authchange',()=>{});
+fetch('/api/crops').then(r=>r.json()).then(c=>{CROPS=c;const d=$('dlg');
+  $('pc').innerHTML='<option value=""></option>'+c.map(x=>`<option value="${esc(x.key)}">${x.emoji} ${esc(x.name)}</option>`).join('');}).catch(()=>{});
+$('pOk').onclick=submit;$('pNo').onclick=()=>$('dlg').close();
+const _a=apply;apply=function(){_a();$('pOk').textContent=t('post');$('pNo').textContent=t('cancel');$('pt').placeholder=t('pTitle');$('pb').placeholder=t('pBody');$('lc').textContent=t('pCrop');$('lp').textContent=t('pPhoto');$('ll').textContent=t('pLoc');$('lq').placeholder=t('lqPh');$('lgps').textContent=t('lgps');showPlace()};
+apply();load();
+document.addEventListener('langchange',()=>{L=localStorage.getItem('lang')==='hi'?'hi':'en';apply();});
+</script></body></html>

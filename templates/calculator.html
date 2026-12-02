@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fertilizer & Medicine Calculator</title>
+<style>
+:root{--p:#1b6b3a;--pc:#b7f1c1;--sc:#eef2e8;--sch:#e3e9dc;--tv:#424940;--o:#c2c9bd}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,system-ui,"Noto Sans Devanagari",sans-serif;background:#f8f9fa;color:#191d17}
+button{font:inherit;cursor:pointer;border:0}a{color:inherit;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#fff;border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:40}
+h1{font-size:20px;margin:0;font-weight:600}
+#kBtn{background:linear-gradient(90deg,#fb923c,#f97316);color:#fff;border-radius:20px;padding:8px 18px;font-weight:700;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--sc);border-radius:24px;padding:16px;margin-bottom:14px;box-shadow:0 4px 8px #0001}
+.btn{background:var(--p);color:#fff;border-radius:20px;padding:10px 18px;font-weight:500}.btn.o{background:#fff;color:var(--p);border:1px solid var(--o)}
+.sub{color:var(--tv);font-size:14px}.chip{background:var(--pc);color:#00210b;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px}
+.item{display:flex;gap:14px;align-items:center}.item img,.item .ph{width:76px;height:76px;border-radius:16px;object-fit:cover;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.sec{border-radius:16px;padding:14px;margin-top:12px}.sec h4{margin:0 0 6px;font-weight:600}.sec p{margin:0;font-size:14px;line-height:1.55}
+.bar{height:8px;border-radius:4px;background:var(--sch);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--p)}
+.big{width:100%;border-radius:20px;aspect-ratio:4/3;object-fit:cover;margin:10px 0}
+</style><style>input,select,textarea{font:inherit;border:1px solid var(--o);border-radius:14px;padding:10px 14px;background:#fff;width:100%;margin-top:6px}label{font-size:14px;color:var(--tv);display:block;margin-top:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{padding:8px 6px;border-bottom:1px solid var(--sch);text-align:left}
+.badge{background:#1b6b3a;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;margin-left:6px}dialog{border:0;border-radius:28px;padding:22px;max-width:520px;width:94%}dialog::backdrop{background:#0008}
+.pill{display:inline-block;background:var(--pc);border-radius:8px;padding:2px 8px;font-size:12px;margin-right:6px}.warn{background:#fff7ed;border-left:6px solid #e8710a;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}</style>
+<link rel="stylesheet" href="/static/css/theme.css">
+</head><body>
+<header><h1><a href="/">← <span data-t="back"></span></a></h1><div class="hr" id="hr"><button id="kBtn" style="display:none"></button></div></header>
+<main id="main"><h2><span data-t="title"></span></h2><div class="card">
+<div class="row"><div><label data-t="crop"></label><select id="crop"></select></div><div><label data-t="cond"></label><select id="cond"></select></div></div>
+<div class="row"><div><label data-t="stage"></label><select id="stage"></select></div><div><label data-t="how"></label><select id="mode"></select></div></div>
+<label data-t="tankL"></label><input id="tank" type="number" min="1" value="15">
+<div id="boxPlants"><label data-t="plants"></label><input id="plants" type="number" min="1" value="10"></div>
+<div id="boxArea" style="display:none"><div class="row"><div><label data-t="area"></label><input id="area" type="number" min="0" step="0.01" value="1"></div><div><label>&nbsp;</label><select id="unit"></select></div></div>
+<div id="bighaBox"><label data-t="bighaL"></label><input id="bigha" type="number" min="0.01" step="0.01" value="0.25"></div>
+<label data-t="ppa"></label><input id="ppa" type="number" min="1"></div>
+<button class="btn" id="go" style="margin-top:16px" data-t="go"></button></div><div id="out"></div></main>
+<script src="/static/js/auth.js"></script>
+<script src="/static/js/chat.js"></script>
+<script src="/static/js/nav.js"></script>
+<script>
+const T={en:{back:"Home",kisan:"🇮🇳 किसान मोड",title:"Fertilizer & Medicine Calculator",crop:"Crop",cond:"Problem",routine:"Healthy plant (routine fertilizer only)",stage:"Plant size",young:"Small (young)",medium:"Medium",mature:"Full grown",
+ how:"Quantity",byPlants:"Number of plants",byArea:"Land area",plants:"Number of plants",area:"Land area",acre:"Acre",hectare:"Hectare",bigha:"Bigha",bighaL:"1 bigha = how many acres? (changes by region)",ppa:"Plants per acre (optional, change if your spacing is different)",
+ go:"Calculate",med:"Medicine (spray)",chem:"Chemical",dose:"Mix in 1 litre of water",tankCol:"Mix in a {k} L tank",tankL:"Sprayer tank size (litres)",sprayH:"How much spray liquid do you need?",sprayA:"Mix the chemical in water. About {p} of ready spray is needed per plant, so {n} plants need {t} in total.",sprayB:"With a {k} litre sprayer tank, that is about {c} tank(s).",per:"Per plant",total:"Total",spray:"Spray liquid",ml:"per plant",lit:"in total",
+ fert:"Fertilizer (routine nutrition)",prod:"Fertilizer",perAcre:"Per acre",tiny:"too small, use the per-acre amount",nonut:"Fertilizer amounts for fruit trees and vines depend on tree age. Ask your horticulture officer.",
+ split:"Apply all phosphorus and potash, and about one third of the nitrogen, at planting. Give the rest of the nitrogen in two later doses. Best to follow a soil test.",
+ safe:"These are typical label doses. Always read the product label, wear gloves and a mask, and repeat after 10 to 14 days only if needed. Confirm with your local agriculture officer (KVK).",
+ pickCrop:"Please choose a crop.",e_qty:"Please enter a valid quantity.",e_ppa:"For this crop please enter plants per acre.",e_x:"Something went wrong. Please try again.",pick:"Choose...",kg:"kg",g:"g",l:"L",mlU:"ml",none:"Nothing to calculate for this choice."},
+hi:{back:"होम",kisan:"🇬🇧 English",title:"खाद और दवा कैलकुलेटर",crop:"फसल",cond:"समस्या",routine:"स्वस्थ पौधा (सिर्फ नियमित खाद)",stage:"पौधे का आकार",young:"छोटा (नया)",medium:"मध्यम",mature:"पूरा बड़ा",
+ how:"मात्रा",byPlants:"पौधों की संख्या",byArea:"ज़मीन का क्षेत्रफल",plants:"पौधों की संख्या",area:"ज़मीन का क्षेत्रफल",acre:"एकड़",hectare:"हेक्टेयर",bigha:"बीघा",bighaL:"1 बीघा = कितने एकड़? (क्षेत्र के अनुसार बदलता है)",ppa:"प्रति एकड़ पौधे (वैकल्पिक, दूरी अलग हो तो बदलें)",
+ go:"गणना करें",med:"दवा (छिड़काव)",chem:"रसायन",dose:"1 लीटर पानी में मिलाएं",tankCol:"{k} लीटर की टंकी में मिलाएं",tankL:"स्प्रेयर टंकी का आकार (लीटर)",sprayH:"छिड़काव के लिए कितना घोल चाहिए?",sprayA:"रसायन को पानी में मिलाएं। हर पौधे पर लगभग {p} तैयार घोल लगेगा, इसलिए {n} पौधों के लिए कुल {t} चाहिए।",sprayB:"{k} लीटर की स्प्रेयर टंकी से यह लगभग {c} टंकी होगी।",per:"प्रति पौधा",total:"कुल",spray:"छिड़काव का घोल",ml:"प्रति पौधा",lit:"कुल",
+ fert:"खाद (नियमित पोषण)",prod:"खाद",perAcre:"प्रति एकड़",tiny:"बहुत कम है, प्रति एकड़ वाली मात्रा देखें",nonut:"फलदार पेड़ों और बेलों की खाद की मात्रा पेड़ की उम्र पर निर्भर करती है। अपने उद्यान अधिकारी से पूछें।",
+ split:"सारा फॉस्फोरस और पोटाश तथा लगभग एक तिहाई नाइट्रोजन रोपाई के समय दें। बाकी नाइट्रोजन बाद में दो बार में दें। मिट्टी की जाँच के अनुसार दें तो सबसे अच्छा है।",
+ safe:"ये सामान्य लेबल वाली मात्राएँ हैं। हमेशा उत्पाद का लेबल पढ़ें, दस्ताने और मास्क पहनें, और ज़रूरत हो तभी 10 से 14 दिन बाद दोहराएँ। अपने स्थानीय कृषि अधिकारी (KVK) से पुष्टि करें।",
+ pickCrop:"कृपया फसल चुनें।",e_qty:"कृपया सही मात्रा लिखें।",e_ppa:"इस फसल के लिए प्रति एकड़ पौधे लिखें।",e_x:"कुछ गड़बड़ हुई। कृपया दोबारा कोशिश करें।",pick:"चुनें...",kg:"किग्रा",g:"ग्राम",l:"लीटर",mlU:"मिली",none:"इस विकल्प के लिए कुछ गणना नहीं है।"}};
+const $=id=>document.getElementById(id);
+let L=localStorage.getItem('lang')==='hi'?'hi':'en';const t=k=>T[L][k];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=d=>new Date(d).toLocaleString(L==='hi'?'hi-IN':'en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function apply(){document.documentElement.lang=L;localStorage.setItem('lang',L);document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));$('kBtn').textContent=t('kisan');if(window.authLang)authLang();draw()}
+$('kBtn').onclick=()=>{L=L==='hi'?'en':'hi';apply()};
+const EXTRA="";
+let OPT=[],RES=null;
+const $v=id=>$(id).value;
+function fillCrops(){const v=$v('crop');$('crop').innerHTML=`<option value="">${t('pick')}</option>`+OPT.map(c=>`<option value="${esc(c.key)}">${c.emoji} ${esc(L==='hi'?c.name_hi:c.name)}</option>`).join('');$('crop').value=v;fillCond()}
+function fillCond(){const c=OPT.find(x=>x.key===$v('crop')),v=$v('cond');
+  $('cond').innerHTML=`<option value="">${t('routine')}</option>`+(c?c.conditions.map(d=>`<option value="${esc(d.cls)}">${esc(L==='hi'?d.name_hi:d.name)}</option>`).join(''):'');$('cond').value=v;
+  if(c&&c.ppa&&!$('ppa').value)$('ppa').placeholder=c.ppa;if(c&&!c.ppa)$('ppa').placeholder='';}
+function opts(sel,keys){const v=$(sel).value;$(sel).innerHTML=keys.map(k=>`<option value="${k}">${t(k)}</option>`).join('');if(v)$(sel).value=v}
+function num(x,u){const big=x>=1000;return (big?(x/1000).toFixed(2):(+x.toFixed(x<10?2:1)))+' '+(u==='ml'?(big?t('l'):t('mlU')):(big?t('kg'):t('g')))}
+const fmtMl=ml=>ml>=1000?(ml/1000)+' '+t('l'):ml+' '+t('mlU');
+function draw(){
+  const tank=Math.max(1,+$('tank').value||15);
+  fillCrops();opts('stage',['young','medium','mature']);opts('unit',['acre','hectare','bigha']);opts('mode',['byPlants','byArea']);
+  const a=$v('mode')==='byArea';$('boxPlants').style.display=a?'none':'';$('boxArea').style.display=a?'':'none';$('bighaBox').style.display=a&&$v('unit')==='bigha'?'':'none';
+  const h=L==='hi',r=RES,o=$('out');if(!r){o.innerHTML='';return}if(r.err){o.innerHTML=`<div class="warn">${t(r.err)}</div>`;return}
+  let html='';
+  if(r.treatment){const tr=r.treatment;html+=`<div class="card"><h3 style="margin:0 0 6px">💊 ${t('med')}</h3>`;
+    if(tr.none)html+=`<div class="warn">${esc(h?tr.msg_hi:tr.msg_en)}</div>`;
+    else{html+=`<table><tr><th>${t('chem')}</th><th>${t('dose')}</th><th>${t('tankCol').replace('{k}',tank)}</th><th>${t('per')}</th><th>${t('total')} (${r.plants})</th></tr>`+
+      tr.chems.map(c=>`<tr><td><b>${esc(h?c.name_hi:c.name)}</b></td><td>${c.dose_per_l} ${c.unit==='ml'?t('mlU'):t('g')}</td><td><b>${num(c.dose_per_l*tank,c.unit)}</b></td><td>${num(c.per_plant,c.unit)}</td><td>${num(c.total,c.unit)}</td></tr>`).join('')+`</table>
+      <div class="warn" style="background:#eef6ff;border-color:#2563eb"><b>💧 ${t('sprayH')}</b><br>${t('sprayA').replace('{p}',fmtMl(tr.ml_per_plant)).replace('{n}',r.plants).replace('{t}',tr.liquid_l+' '+t('l'))}<br>${t('sprayB').replace('{k}',tank).replace('{c}',Math.ceil(tr.liquid_l/tank))}</div>${(h?tr.note_hi:tr.note_en)?`<div class="warn">${esc(h?tr.note_hi:tr.note_en)}</div>`:''}`}
+    html+='</div>'}
+  if(r.nutrition){html+=`<div class="card"><h3 style="margin:0 0 6px">🌱 ${t('fert')}</h3><table><tr><th>${t('prod')}</th><th>${t('per')}</th><th>${t('perAcre')}</th><th>${t('total')} (${r.plants})</th></tr>`+
+    r.nutrition.products.map(p=>`<tr><td><b>${esc(h?p.name_hi:p.name)}</b></td><td>${p.per_plant_ok?num(p.per_plant_g,'g'):'<span class="sub">— ('+t('tiny')+')</span>'}</td><td>${p.per_acre_kg} ${t('kg')}</td><td>${num(p.total_g,'g')}</td></tr>`).join('')+`</table><p class="sub">${t('split')}</p></div>`}
+  else if(!r.treatment||!r.treatment.none)html+=`<div class="card"><p class="sub">${t('nonut')}</p></div>`;
+  o.innerHTML=html+`<div class="warn">${t('safe')}</div>`;
+}
+async function go(){
+  if(!$v('crop')){RES={err:'pickCrop'};draw();return}
+  const body={crop:$v('crop'),cls:$v('cond'),stage:$v('stage'),mode:$v('mode')==='byArea'?'area':'plants',plants:$v('plants'),area:$v('area'),unit:$v('unit'),bigha:$v('bigha'),ppa:$v('ppa')};
+  try{const r=await fetch('/api/calc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();
+    RES=r.ok?j:{err:j.error==='ppa'?'e_ppa':j.error==='qty'?'e_qty':'e_x'}}catch(e){RES={err:'e_x'}}
+  draw();
+}
+$('crop').onchange=()=>{fillCond();RES=null;draw()};['mode','unit'].forEach(i=>$(i).onchange=()=>{RES=null;draw()});$('go').onclick=go;$('tank').oninput=()=>{if(RES&&!RES.err)draw()};
+fetch('/api/calc/options').then(r=>r.json()).then(o=>{OPT=o;const q=new URLSearchParams(location.search).get('cls');
+  if(q){const c=OPT.find(x=>x.conditions.some(d=>d.cls===q));if(c){fillCrops();$('crop').value=c.key;fillCond();$('cond').value=q}}draw()});
+apply();
+document.addEventListener('langchange',()=>{L=localStorage.getItem('lang')==='hi'?'hi':'en';apply();});
+</script></body></html>

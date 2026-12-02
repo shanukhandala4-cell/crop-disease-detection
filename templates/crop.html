@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crop</title>
+<style>
+:root{--p:#1b6b3a;--pc:#b7f1c1;--sc:#eef2e8;--sch:#e3e9dc;--tv:#424940;--o:#c2c9bd}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,system-ui,"Noto Sans Devanagari",sans-serif;background:#f8f9fa;color:#191d17}
+button{font:inherit;cursor:pointer;border:0}a{color:inherit;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#fff;border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:40}
+h1{font-size:20px;margin:0;font-weight:600}
+#kBtn{background:linear-gradient(90deg,#fb923c,#f97316);color:#fff;border-radius:20px;padding:8px 18px;font-weight:700;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--sc);border-radius:24px;padding:16px;margin-bottom:14px;box-shadow:0 4px 8px #0001}
+.btn{background:var(--p);color:#fff;border-radius:20px;padding:10px 18px;font-weight:500}.btn.o{background:#fff;color:var(--p);border:1px solid var(--o)}
+.sub{color:var(--tv);font-size:14px}.chip{background:var(--pc);color:#00210b;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px}
+.item{display:flex;gap:14px;align-items:center}.item img,.item .ph{width:76px;height:76px;border-radius:16px;object-fit:cover;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.sec{border-radius:16px;padding:14px;margin-top:12px}.sec h4{margin:0 0 6px;font-weight:600}.sec p{margin:0;font-size:14px;line-height:1.55}
+.bar{height:8px;border-radius:4px;background:var(--sch);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--p)}
+.big{width:100%;border-radius:20px;aspect-ratio:4/3;object-fit:cover;margin:10px 0}
+</style><style>.dchip{background:#fff;border:1px solid var(--o);border-radius:999px;padding:9px 16px;margin:6px 8px 0 0;font-size:15px}.dchip.on{background:var(--p);color:#fff;border-color:var(--p)}
+.top{display:flex;align-items:center;gap:14px}.top .em{font-size:58px}.tag{display:inline-block;background:var(--pc);border-radius:999px;padding:3px 12px;font-size:13px;margin-top:6px}</style><link rel="stylesheet" href="/static/css/theme.css">
+<style>.pts{margin:0;padding:0;list-style:none}.pts li{display:flex;gap:10px;padding:6px 0;line-height:1.5}.pts li:before{content:"✓";color:#16a34a;font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.fact{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.75);border-radius:18px;padding:12px}
+.fact .i{font-size:24px;width:46px;height:46px;border-radius:14px;background:#dcfce7;display:flex;align-items:center;justify-content:center;flex:none}.fact small{display:block;color:#4b6b57;font-size:12px}
+.dl button.row{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:rgba(255,255,255,.8);border:1px solid rgba(22,163,74,.25);border-radius:16px;padding:14px 16px;margin-top:10px;font-size:15px;font-weight:500;transition:.2s}
+.dl button.row:hover{background:#dcfce7}.dl button.row.on{background:#16a34a;color:#fff}.dp{background:rgba(255,255,255,.9);border-radius:18px;padding:14px;margin-top:8px;animation:up .35s both}.steps{counter-reset:s;list-style:none;margin:0;padding:0}.steps li{counter-increment:s;display:flex;gap:12px;padding:8px 0;line-height:1.5;align-items:flex-start}
+.steps li:before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:#16a34a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.pts.red li:before{content:"●";color:#dc2626;font-size:11px;margin-top:5px}</style></head><body>
+<header><h1><a href="/">← <span data-t="back"></span></a></h1><div class="hr" id="hr"><button id="kBtn" style="display:none"></button></div></header>
+<main id="main"></main>
+<script src="/static/js/auth.js"></script>
+<script src="/static/js/chat.js"></script>
+<script src="/static/js/nav.js"></script>
+<script>
+const KEY={{ key|tojson }};
+const T={en:{back:"Home",kisan:"",season:"Planting season",care:"Daily care",facts:"Growing facts",dis:"Common diseases",more:"More",less:"Less",soil:"Soil",spacing:"Spacing",harv:"Time to harvest",
+ sym:"Symptoms (how it looks)",steps:"What to do, step by step",remedy:"Home remedy",med:"Shop medicine",calc:"Calculate dose",scan:"Scan a leaf",cool:"Needs a cool, hilly climate",note:"General guidance for India. Confirm dates with your local agriculture office.",
+ nf:"Crop not found.",noDis:"No common diseases in the database.",tap:"Tap a disease to see details."},
+hi:{back:"होम",kisan:"",season:"बुवाई का मौसम",care:"रोज़ की देखभाल",facts:"खेती की जानकारी",dis:"आम रोग",more:"और देखें",less:"कम देखें",soil:"मिट्टी",spacing:"दूरी",harv:"तैयार होने का समय",
+ sym:"लक्षण (कैसा दिखता है)",steps:"क्या करें, कदम दर कदम",remedy:"घरेलू उपाय",med:"दुकान की दवा",calc:"मात्रा निकालें",scan:"पत्ता स्कैन करें",cool:"ठंडी पहाड़ी जलवायु चाहिए",note:"यह भारत के लिए सामान्य जानकारी है। तारीखें अपने स्थानीय कृषि कार्यालय से पक्की करें।",
+ nf:"फसल नहीं मिली।",noDis:"डेटाबेस में कोई आम रोग नहीं है।",tap:"विवरण देखने के लिए किसी रोग पर क्लिक करें।"}};
+const $=id=>document.getElementById(id);
+let L=localStorage.getItem('lang')==='hi'?'hi':'en';const t=k=>T[L][k];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function apply(){document.documentElement.lang=L;localStorage.setItem('lang',L);if(window.authLang)authLang();draw()}
+let C=null,SEL=new URLSearchParams(location.search).get('d')||'',OPEN={},scrolled=false;
+const first=s=>{const m=String(s).match(/^[^.।]+[.।]/);return m?m[0]:String(s)};
+function card(k,ic,title,short,more){const full=OPEN[k]?more:short;
+  return `<div class="card"><h3 style="margin:0 0 6px">${ic} ${title}</h3><p style="margin:0;white-space:pre-line;line-height:1.55">${esc(full)}</p>${more&&more!==short?`<button class="btn o" data-o="${k}" style="margin-top:10px">${OPEN[k]?t('less'):t('more')}</button>`:''}</div>`}
+const pts=s=>(String(s).match(/[^.।]+[.।]?/g)||[]).map(x=>x.trim()).filter(Boolean);
+function draw(){
+  const m=$('main');if(!C){m.innerHTML=`<div class="card"><p>${t('nf')}</p></div>`;return}
+  const h=L==='hi',g=(a,b)=>h&&C[b]?C[b]:C[a];
+  const season=g('season','season_hi'),care=pts(g('care','care_hi')),shown=OPEN.c?care:care.slice(0,3);
+  m.innerHTML=`<div class="card top"><div class="em">${C.emoji}</div><div><h2 style="margin:0">${esc(g('name','name_hi'))}</h2>${C.cool?`<span class="tag">❄️ ${t('cool')}</span>`:''}</div></div>`+
+   card('s','🗓️',t('season'),season.split(/ \(|; /)[0],season+(C.cool?'\n'+t('cool'):'')+'\n'+t('note'))+
+   `<div class="card"><h3 style="margin:0 0 6px">💧 ${t('care')}</h3><ul class="pts">${shown.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${care.length>3?`<button class="btn o" data-o="c" style="margin-top:10px">${OPEN.c?t('less'):t('more')}</button>`:''}</div>`+
+   (C.days?`<div class="card"><h3 style="margin:0 0 10px">🌱 ${t('facts')}</h3><div class="facts"><div class="fact"><span class="i">🪴</span><div><small>${t('soil')}</small>${esc(g('soil','soil_hi'))}</div></div>
+     <div class="fact"><span class="i">📏</span><div><small>${t('spacing')}</small>${esc(g('spacing','spacing_hi'))}</div></div><div class="fact"><span class="i">⏱️</span><div><small>${t('harv')}</small>${esc(g('days','days_hi'))}</div></div></div></div>`:'')+
+   `<div class="card dl"><h3 style="margin:0">🦠 ${t('dis')}</h3>${C.diseases.length?`<p class="sub" style="margin:4px 0 0">${t('tap')}</p>`+C.diseases.map(x=>`<button class="row ${x.cls===SEL?'on':''}" data-d="${esc(x.cls)}"><span>${esc(h?x.name_hi:x.name)}</span><span>${x.cls===SEL?'▴':'▾'}</span></button>`+(x.cls===SEL?`<div class="dp" id="dp">${x.symptoms?`<div class="sec" style="background:#fff7ed"><h4>🔍 ${t('sym')}</h4><ul class="pts red">${(h?x.symptoms_hi:x.symptoms).map(z=>`<li>${esc(z)}</li>`).join('')}</ul></div>`:''}
+     ${x.steps?`<div class="sec" style="background:#ecfdf5"><h4>✅ ${t('steps')}</h4><ol class="steps">${(h?x.steps_hi:x.steps).map(z=>`<li>${esc(z)}</li>`).join('')}</ol></div>`:`<div class="sec" style="background:#ffdad6"><h4>${t('remedy')}</h4><p>${esc(h?x.remedy_hi:x.remedy)}</p></div>`}<div class="sec" style="background:#fff1c2"><h4>${t('med')}</h4><p>${esc(h?x.medicine_hi:x.medicine)}</p></div>
+     <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/calculator?cls=${encodeURIComponent(x.cls)}">🧮 ${t('calc')}</a><a class="btn o" href="/?scan=1">📷 ${t('scan')}</a></div></div>`:'')).join(''):`<p>${t('noDis')}</p>`}</div>`;
+  m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{OPEN[b.dataset.o]=!OPEN[b.dataset.o];draw()});
+  m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{SEL=SEL===b.dataset.d?'':b.dataset.d;draw();if(SEL&&$('dp'))$('dp').scrollIntoView({behavior:'smooth',block:'nearest'})});
+  if(SEL&&!scrolled&&$('dp')){scrolled=true;$('dp').scrollIntoView({block:'center'})}
+}
+fetch('/api/crops').then(r=>r.json()).then(a=>{C=a.find(c=>c.key===KEY)||null;draw()}).catch(()=>{C=null;draw()});
+document.addEventListener('langchange',()=>{L=localStorage.getItem('lang')==='hi'?'hi':'en';apply()});
+apply();
+</script></body></html>

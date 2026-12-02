@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crop Disease Detection</title>
+<style>
+:root{--p:#1b6b3a;--pc:#b7f1c1;--s:#fdfdf6;--sc:#eef2e8;--sch:#e3e9dc;--t:#191d17;--tv:#424940;--o:#c2c9bd;--err:#ba1a1a}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,system-ui,"Noto Sans Devanagari",sans-serif;background:#f8f9fa;color:var(--t)}
+button{font:inherit;cursor:pointer;border:0}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#fff;border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:40}
+h1{font-size:20px;margin:0;font-weight:600}
+#kBtn{background:linear-gradient(90deg,#fb923c,#f97316);color:#fff;border-radius:20px;padding:8px 18px;font-weight:700;font-size:14px;box-shadow:0 2px 6px #0003}
+.hero{position:relative;padding:36px 16px 90px;background:#14532d url('https://images.unsplash.com/photo-1592982537447-6f2334204780?auto=format&fit=crop&w=1600&q=70') center/cover}
+.hero:before{content:"";position:absolute;inset:0;background:rgba(20,83,45,.72)}
+.hi{position:relative;max-width:720px;margin:0 auto}
+.date{text-align:center;margin-bottom:16px}.date span{background:rgba(255,255,255,.2);backdrop-filter:blur(6px);color:#fff;border:1px solid rgba(255,255,255,.3);padding:6px 20px;border-radius:20px;font-size:14px}
+.sw{position:relative}
+.sb{background:#fff;border-radius:999px;display:flex;align-items:center;padding:14px 20px;box-shadow:0 4px 6px -1px #0002;transition:.2s}
+.sb:focus-within{box-shadow:0 0 0 4px #4ade80}
+.sb input{flex:1;border:0;outline:0;font:inherit;font-size:18px;color:#374151;background:transparent;margin:0 8px;min-width:0}
+.sb .go{background:transparent;color:#2563eb;font-weight:700;padding:4px 12px;border-radius:6px}.sb .go:hover{color:#1e40af}
+.mic{background:transparent;font-size:20px;padding:2px 6px}
+#sr{display:none;position:absolute;left:0;right:0;top:calc(100% + 10px);background:#fff;padding:18px;border-radius:20px;box-shadow:0 20px 40px #0004;z-index:30;max-height:60vh;overflow:auto}
+.m{display:inline-block;background:var(--pc);color:#00210b;border-radius:8px;padding:6px 10px;margin:4px 6px 0 0;font-size:13px}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.05em;color:#6b7280;text-transform:uppercase}
+.wrap{max-width:920px;margin:-56px auto 0;padding:0 16px 130px;position:relative;z-index:5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.card{background:var(--sc);border-radius:24px;padding:20px;margin-bottom:16px;box-shadow:0 4px 8px #0001}
+.big{font-size:44px;margin:4px 0}.sub{color:var(--tv);font-size:14px}
+.sec{border-radius:16px;padding:14px;margin-top:12px}.sec h4{margin:0 0 6px;font-weight:600}.sec p{margin:0;font-size:14px;line-height:1.55}
+.bar{height:8px;border-radius:4px;background:var(--sch);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--p)}
+.chip{background:var(--pc);color:#00210b;border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px}
+.imgs{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.imgs figure{margin:0;flex:1;min-width:140px;text-align:center;font-size:12px;color:var(--tv)}
+.imgs img{width:100%;border-radius:16px;aspect-ratio:1;object-fit:cover}
+#fab{position:fixed;bottom:24px;left:0;right:0;display:flex;justify-content:center;z-index:45;pointer-events:none}
+#fab button{pointer-events:auto;background:linear-gradient(90deg,#16a34a,#15803d);color:#fff;padding:16px 32px;border-radius:999px;font-weight:700;font-size:18px;display:flex;align-items:center;gap:12px;border:4px solid rgba(255,255,255,.3);box-shadow:0 20px 30px #0004;transition:transform .2s}
+#fab button:hover{transform:scale(1.05)}
+#ov{display:none;position:fixed;inset:0;background:#fffffff2;z-index:60;align-items:center;justify-content:center;flex-direction:column}
+.spin{width:52px;height:52px;border:5px solid var(--pc);border-top-color:var(--p);border-radius:50%;animation:r 1s linear infinite;margin-bottom:12px}@keyframes r{to{transform:rotate(360deg)}}
+dialog{border:0;border-radius:28px;padding:20px;max-width:480px;width:92%}dialog::backdrop{background:#0008}dialog video{width:100%;border-radius:16px;background:#000}
+.opt{display:block;width:100%;text-align:left;background:var(--sc);border-radius:16px;padding:16px;margin-top:10px;font-size:16px}.opt:hover{background:var(--pc)}
+.btn{background:var(--p);color:#fff;border-radius:20px;padding:10px 20px;font-weight:500}.btn.o{background:transparent;border:1px solid var(--o);color:var(--p)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:10px}.cc{background:#fff;border-radius:14px;padding:10px 4px;text-align:center;font-size:13px;font-weight:500}.cc:hover{background:var(--pc)}.cc span{display:block;font-size:26px}
+.lnk{display:inline-block;margin-top:10px;color:#2563eb;font-weight:700;font-size:14px}.dsec{border-radius:14px;padding:12px;margin-top:10px;font-size:14px;line-height:1.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fb textarea,.fb input{border:1px solid var(--o);border-radius:12px;padding:8px 12px;font:inherit;width:100%;margin-top:8px}
+a.m{text-decoration:none}.sr-crop{display:block;background:var(--p);color:#fff;border-radius:14px;padding:10px 14px;font-weight:600;margin-top:12px;text-decoration:none}.sr-crop:first-child{margin-top:0}
+</style>
+<link rel="stylesheet" href="/static/css/theme.css">
+</head>
+<body>
+<header><h1>🌱 <span data-t="title"></span></h1><div class="hr" id="hr"><button id="kBtn" style="display:none"></button></div></header>
+
+<section class="hero"><div class="hi">
+  <div class="date"><span id="date"></span></div>
+  <h2 class="hl" data-t="heroT"></h2><p class="hs" data-t="heroS"></p>
+  <div class="sw">
+    <div class="sb">
+      <svg width="20" height="20" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <input id="q" data-tp="ph"><button class="mic" id="mic">🎤</button><button class="go" id="go" data-t="search"></button>
+    </div>
+    <div id="sr"></div>
+  </div>
+</div></section>
+
+<div class="wrap">
+  <div class="sech glass"><h2 style="margin:0">🌾 <span data-t="encT"></span></h2><div class="chips" id="catChips"></div></div>
+  <div class="tiles" id="cropGrid"></div>
+  <div class="grid">
+    <div class="card"><b>⛅ <span data-t="wxT"></span> — <span id="loc"></span></b>
+      <div class="big" id="temp">--°C</div><div class="sub" id="wdesc"></div>
+      <div class="sub" style="margin-top:8px">💧 <span data-t="hum"></span> <b id="hum">--</b>% &nbsp; 💨 <span data-t="wind"></span> <b id="wind">--</b> km/h</div>
+      <div class="sec" style="background:#fff"><p id="wadv"></p></div><a class="lnk" href="/weather" data-t="wxMore"></a></div>
+    <div class="card"><b>🧮 <span data-t="calcT"></span></b><p class="sub" data-t="calcD"></p><a class="btn" href="/calculator" style="margin-top:12px" data-t="calcMore"></a></div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><b>💬 <span data-t="commT"></span></b><div id="latest"></div><a class="lnk" href="/community" data-t="commMore"></a></div>
+      </div>
+
+  <section id="res" style="display:none"><div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0" id="plant"></h2><span class="chip" id="conf"></span></div>
+    <h3 style="color:var(--err);margin:8px 0 0" id="dis"></h3>
+    <div class="sub" id="modelNote" style="margin-top:6px"></div>
+    <div id="relNote" style="display:none;background:#fff7ed;border-left:6px solid #e8710a;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;line-height:1.5;color:#7c2d12"></div>
+    <div class="imgs"><figure><img id="orig"><div data-t="yourPhoto"></div></figure><figure id="hmf"><img id="hm"><div data-t="heat"></div></figure></div>
+    <h4 style="margin:0 0 6px" data-t="top3"></h4><div id="top3"></div>
+    <div class="sec" style="background:#e5f5e0"><h4 data-t="care"></h4><p id="need"></p></div>
+    <div class="sec" style="background:#ffdad6"><h4 data-t="remedy"></h4><p id="rem"></p></div>
+    <div class="sec" style="background:#fff1c2"><h4 data-t="med"></h4><p id="med"></p></div>
+    <div class="sec" style="background:#ece6f7"><h4>✨ <span data-t="adv"></span></h4><p id="advp"></p></div>
+    <div class="sec fb" style="background:#fff"><div class="row"><b data-t="fbQ"></b><button class="btn o" id="fbY">👍 <span data-t="yes"></span></button><button class="btn o" id="fbN">👎 <span data-t="no"></span></button></div>
+      <div id="fbNo" style="display:none"><input id="fbText" data-tp="fbNote" maxlength="200"><button class="btn" id="fbSend" style="margin-top:8px" data-t="send"></button></div><p class="sub" id="fbMsg" style="margin:8px 0 0"></p></div>
+    <a id="calcLnk" class="btn" href="/calculator" style="display:inline-block;margin-top:12px;text-decoration:none">🧮 <span data-t="calcBtn"></span></a>
+    <p class="sub" id="saveNote" style="margin:12px 0 0"></p>
+  </div></section>
+</div>
+
+<div id="fab"><button id="scanBtn">
+  <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+  <span data-t="scan"></span></button></div>
+<input type="file" id="file" accept="image/*" hidden>
+<div id="ov"><div class="spin"></div><h3 data-t="analyzing"></h3></div>
+
+<dialog id="cropDlg"><div id="cropBody"></div><div style="text-align:right;margin-top:14px"><button class="btn o" id="cdX" data-t="close"></button></div></dialog>
+<dialog id="choose"><h3 style="margin:0" data-t="chooseT"></h3>
+  <button class="opt" id="optCam" data-t="optCam"></button><button class="opt" id="optGal" data-t="optGal"></button>
+  <div style="text-align:right;margin-top:14px"><button class="btn o" id="chX" data-t="close"></button></div></dialog>
+<dialog id="askCrop"><h3 style="margin:0" data-t="askT"></h3><p class="sub" style="margin:8px 0 12px" data-t="askS"></p>
+<div id="askOpts" style="display:flex;flex-direction:column;gap:8px"></div>
+<details style="margin-top:10px"><summary class="sub" style="cursor:pointer" data-t="askOther"></summary><div id="askAll" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div></details>
+<div style="text-align:right;margin-top:14px"><button class="btn o" id="askX" data-t="close"></button></div></dialog>
+<dialog id="cam"><video id="vid" autoplay playsinline muted></video><canvas id="cv" hidden></canvas>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn o" id="camX" data-t="close"></button><button class="btn" id="snap" data-t="snap"></button></div></dialog>
+
+<script src="/static/js/auth.js"></script>
+<script src="/static/js/chat.js"></script>
+<script src="/static/js/nav.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const T={en:{title:"Crop Disease Detection",kisan:"🇮🇳 किसान मोड",ph:"Search a crop or disease, e.g. Apple",search:"Search",
+ wxT:"Local Farming Weather",hum:"Humidity",wind:"Wind",encT:"Crop Encyclopedia",encD:"Details for every crop (care, diseases, planting season) are coming soon.",
+ scan:"Scan & Detect Disease with AI",analyzing:"AI is analyzing the leaf...",chooseT:"How do you want to scan?",optCam:"📷 Use camera",optGal:"🖼️ Upload from gallery",close:"Close",snap:"📸 Take photo",
+ yourPhoto:"Your photo",heat:"Where the model looked (heatmap)",top3:"Top 3 predictions",care:"Daily Care",remedy:"Home Remedy",med:"Shop Medicine",adv:"AI Expert Advice",
+ transl:"Translating...",think:"Thinking...",db:"Found in the database:",ai:"✨ AI Agronomist",off:"Offline answer (AI is unavailable)",net:"Please check your internet connection.",
+ e_no_image:"No image was selected.",e_unclear:"The image is not clear (confidence {c}%). Please take a close-up photo of a single leaf.",e_server:"Something went wrong on the server. Please try again.",
+ e_cam:"Could not open the camera. Allow camera access in Chrome, or upload from the gallery.",e_mic:"The microphone is not working. Allow access or type your question.",
+ wx_err:"Weather is not available right now.",yourLoc:"Your location",
+ w_hot:"Very hot: irrigate before 11 AM.",w_hum:"High humidity: risk of fungal diseases such as blight. Keep leaves dry.",w_wind:"Strong wind: avoid spraying today.",w_ok:"Weather is fine: continue the normal watering routine.",
+ wxMore:"Weather Forecast & Analytics →",sNone:"No crop or disease found. Try a crop name like Tomato.",sDis:"Diseases",heroT:"Scan a leaf. Find the disease.",heroS:"Protect your crop with AI, weather alerts and expert advice.",unsure:"The model is not sure about this photo. Please check the top 3 possibilities below and confirm with an agriculture expert.",mV1:"Model: Core (14 main crops, higher accuracy)",askT:"Which crop is this leaf from?",askS:"Our two models disagree about the crop in this photo. Choose the correct crop and we will check the disease again for that crop only.",askOther:"Another crop",mV2:"Model: Extended (all crops)",lowRel:"The model is less accurate for this disease. Please confirm with an agriculture expert before spraying anything.",catcash:"Cash crops",catall:"All",catveg:"Vegetables",catfruit:"Fruits",catgrain:"Grains & Pulses",catother:"Other",commT:"Community",commMore:"Open Community →",noPosts:"No posts yet. Be the first to ask a question!",calcT:"Fertilizer & Medicine Calculator",calcD:"Find the chemical name and the amount needed per plant or for your whole field.",calcMore:"Open Calculator →",calcBtn:"Calculate dose for this problem",fbQ:"Was this helpful?",yes:"Yes",no:"No",fbNote:"Optional: what do you think the problem is?",send:"Send",fbThanks:"Thank you for your feedback!",fbNoThanks:"Thanks! We saved this photo so the model can be reviewed and improved.",saved:"✅ Saved to your history",signToSave:"Sign in to save future scans to your history.",cSeason:"Ideal planting season",cDis:"Common diseases",cool:"Needs a cool, hilly climate",cNote:"General guidance for India. Confirm dates with your local agriculture office.",cNone:"No common diseases in the database.",wc:{0:"Clear sky",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",80:"Rain showers",81:"Showers",82:"Heavy showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Thunderstorm with hail"}},
+hi:{title:"फसल रोग पहचान",kisan:"🇬🇧 English",ph:"फसल या बीमारी खोजें, जैसे सेब",search:"खोजें",
+ wxT:"स्थानीय खेती का मौसम",hum:"नमी",wind:"हवा",encT:"फसल ज्ञानकोश",encD:"हर फसल की जानकारी (देखभाल, रोग, बुवाई का मौसम) जल्द आ रही है।",
+ scan:"AI से रोग की जाँच करें",analyzing:"AI पत्ते की जाँच कर रहा है...",chooseT:"कैसे स्कैन करना चाहते हैं?",optCam:"📷 कैमरा खोलें",optGal:"🖼️ गैलरी से चुनें",close:"बंद करें",snap:"📸 फोटो लें",
+ yourPhoto:"आपकी फोटो",heat:"मॉडल ने यहाँ देखा (हीटमैप)",top3:"शीर्ष 3 अनुमान",care:"रोज़ की देखभाल",remedy:"घरेलू उपाय",med:"दुकान की दवा",adv:"AI विशेषज्ञ सलाह",
+ transl:"अनुवाद हो रहा है...",think:"सोच रहा हूँ...",db:"डेटाबेस में मिला:",ai:"✨ AI कृषि विशेषज्ञ",off:"ऑफ़लाइन उत्तर (AI अभी उपलब्ध नहीं है)",net:"कृपया इंटरनेट कनेक्शन जाँचें।",
+ e_no_image:"कोई फोटो नहीं चुनी गई।",e_unclear:"फोटो साफ़ नहीं है (विश्वास {c}%)। कृपया एक पत्ते की पास से फोटो लें।",e_server:"सर्वर में कोई समस्या आई। कृपया दोबारा कोशिश करें।",
+ e_cam:"कैमरा नहीं खुला। Chrome में कैमरा की अनुमति दें, या गैलरी से फोटो चुनें।",e_mic:"माइक काम नहीं कर रहा। अनुमति दें या सवाल लिखकर पूछें।",
+ wx_err:"अभी मौसम उपलब्ध नहीं है।",yourLoc:"आपका स्थान",
+ w_hot:"बहुत गर्मी है: सुबह 11 बजे से पहले सिंचाई करें।",w_hum:"नमी ज़्यादा है: झुलसा जैसे फफूंद रोगों का खतरा है। पत्तों को सूखा रखें।",w_wind:"तेज़ हवा है: आज छिड़काव न करें।",w_ok:"मौसम ठीक है: सामान्य सिंचाई जारी रखें।",
+ wxMore:"मौसम पूर्वानुमान और विश्लेषण →",sNone:"कोई फसल या बीमारी नहीं मिली। टमाटर जैसा फसल का नाम लिखें।",sDis:"बीमारियाँ",heroT:"पत्ता स्कैन करें, रोग पहचानें।",heroS:"AI, मौसम की चेतावनी और विशेषज्ञ सलाह से अपनी फसल बचाएं।",unsure:"मॉडल को इस फोटो के बारे में पक्का भरोसा नहीं है। नीचे के शीर्ष 3 अनुमान देखें और किसी कृषि विशेषज्ञ से पुष्टि करें।",mV1:"मॉडल: मुख्य (14 प्रमुख फसलें, ज़्यादा सटीक)",askT:"यह पत्ता किस फसल का है?",askS:"इस फोटो की फसल को लेकर हमारे दोनों मॉडल की राय अलग है। सही फसल चुनें, फिर हम सिर्फ़ उसी फसल के लिए रोग दोबारा जाँचेंगे।",askOther:"कोई और फसल",mV2:"मॉडल: विस्तृत (सभी फसलें)",lowRel:"इस रोग की पहचान में मॉडल कम सटीक है। कुछ भी छिड़कने से पहले किसी कृषि विशेषज्ञ से पुष्टि करें।",catcash:"नकदी फसलें",catall:"सभी",catveg:"सब्ज़ियाँ",catfruit:"फल",catgrain:"अनाज और दालें",catother:"अन्य",commT:"समुदाय",commMore:"समुदाय खोलें →",noPosts:"अभी कोई पोस्ट नहीं है। पहला सवाल आप पूछें!",calcT:"खाद और दवा कैलकुलेटर",calcD:"प्रति पौधा या पूरे खेत के लिए ज़रूरी रसायन का नाम और मात्रा जानें।",calcMore:"कैलकुलेटर खोलें →",calcBtn:"इस समस्या के लिए मात्रा निकालें",fbQ:"क्या यह मददगार था?",yes:"हाँ",no:"नहीं",fbNote:"वैकल्पिक: आपके हिसाब से समस्या क्या है?",send:"भेजें",fbThanks:"आपकी प्रतिक्रिया के लिए धन्यवाद!",fbNoThanks:"धन्यवाद! हमने यह फोटो सहेज ली है ताकि मॉडल की समीक्षा और सुधार हो सके।",saved:"✅ आपकी हिस्ट्री में सहेजा गया",signToSave:"भविष्य के स्कैन हिस्ट्री में सहेजने के लिए साइन इन करें।",cSeason:"बुवाई का उचित मौसम",cDis:"आम रोग",cool:"ठंडी पहाड़ी जलवायु चाहिए",cNote:"यह भारत के लिए सामान्य जानकारी है। तारीखें अपने स्थानीय कृषि कार्यालय से पक्की करें।",cNone:"डेटाबेस में कोई आम रोग नहीं है।",wc:{0:"साफ़ आसमान",1:"लगभग साफ़",2:"हल्के बादल",3:"बादल छाए",45:"कोहरा",48:"कोहरा",51:"हल्की फुहार",53:"फुहार",55:"तेज़ फुहार",61:"हल्की बारिश",63:"बारिश",65:"तेज़ बारिश",80:"बारिश की बौछार",81:"बौछार",82:"तेज़ बौछार",95:"आंधी-बारिश",96:"ओलों के साथ आंधी",99:"ओलों के साथ आंधी"}}};
+let L=localStorage.getItem('lang')==='hi'?'hi':'en',R=null,CUR=null,LASTFILE=null,ADV={ai:{}},WX=null,stream=null;
+const t=k=>T[L][k];
+
+function render(){
+  if(!R)return;
+  const rn=$('relNote');if(R.low_conf){rn.style.display='block';rn.textContent='⚠️ '+t('unsure')}else if(R.f1!=null&&R.f1<0.8){rn.style.display='block';rn.textContent='⚠️ '+t('lowRel')}else rn.style.display='none';
+  $('modelNote').textContent='🧠 '+(R.model_used==='v1'?t('mV1'):t('mV2'));const h=L==='hi',g=(a,b)=>h&&R[b]?R[b]:R[a];
+  $('plant').textContent=g('plant_name','plant_name_hi');$('dis').textContent=g('disease_name','disease_name_hi');$('conf').textContent=R.confidence;
+  $('need').textContent=g('daily_need','daily_need_hi');$('rem').textContent=g('home_remedy','home_remedy_hi');$('med').textContent=g('shop_medicine','shop_medicine_hi');
+  $('advp').textContent=ADV[L]||t('transl');
+  $('top3').innerHTML=R.top3.map(x=>`<div class="sub">${h?x.plant_hi:x.plant} — ${h?x.disease_hi:x.disease} <b>${x.pct}%</b></div><div class="bar"><i style="width:${x.pct}%"></i></div>`).join('');
+}
+function saveNote(){if(!R)return;$('saveNote').innerHTML=R.saved?t('saved'):`<a href="#" id="sgn" style="color:#2563eb;font-weight:700">${t('signToSave')}</a>`;
+  const a=$('sgn');if(a)a.onclick=e=>{e.preventDefault();Auth.open()}}
+function fbReset(){$('fbY').disabled=$('fbN').disabled=false;$('fbNo').style.display='none';$('fbMsg').textContent='';$('fbText').value=''}
+async function sendFb(ok){const fd=new FormData();fd.append('helpful',ok?'yes':'no');fd.append('class_name',R.class_name);fd.append('confidence',parseFloat(R.confidence));
+  if(R.scan_id)fd.append('scan_id',R.scan_id);fd.append('note',$('fbText').value);if(!ok&&LASTFILE)fd.append('file',LASTFILE);
+  $('fbY').disabled=$('fbN').disabled=true;$('fbNo').style.display='none';
+  try{await fetch('/api/feedback',{method:'POST',body:fd});$('fbMsg').textContent=ok?t('fbThanks'):t('fbNoThanks')}catch(e){$('fbMsg').textContent=t('e_server')}}
+$('fbY').onclick=()=>sendFb(true);$('fbN').onclick=()=>{$('fbNo').style.display='block'};$('fbSend').onclick=()=>sendFb(false);
+async function ensureAdv(){
+  if(!R||ADV.ai[L]||ADV.pending===L)return;const lang=L,cls=R.class_name;ADV.pending=lang;
+  try{const d=await (await fetch('/advice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({className:cls,lang,scanId:R.scan_id})})).json();
+    if(R&&R.class_name===cls&&d.text){ADV[lang]=d.text;ADV.ai[lang]=d.source==='ai';render()}}catch(e){}
+  if(ADV.pending===lang)ADV.pending=null;
+}
+function renderWx(){
+  if(!WX)return;$('loc').textContent=WX.label==='Your location'?t('yourLoc'):(L==='hi'&&WX.label==='Bhopal'?'भोपाल':WX.label);
+  $('temp').textContent=Math.round(WX.t)+'°C';$('hum').textContent=WX.h;$('wind').textContent=Math.round(WX.w);$('wdesc').textContent=t('wc')[WX.c]||'';
+  $('wadv').textContent=WX.t>35?t('w_hot'):WX.h>80?t('w_hum'):WX.w>25?t('w_wind'):t('w_ok');
+}
+function apply(){
+  document.documentElement.lang=L;localStorage.setItem('lang',L);if(window.authLang)authLang();
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
+  $('kBtn').textContent=t('kisan');$('date').textContent='📅 '+new Date().toLocaleDateString(L==='hi'?'hi-IN':'en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  if(!WX)$('wdesc').textContent=t('wxT');renderWx();render();renderCrops();saveNote();renderLatest();
+}
+$('kBtn').onclick=()=>{L=L==='hi'?'en':'hi';apply();ensureAdv()};
+
+// ---- scan ----
+function err(d){alert(t('e_'+(d.error_code||'server')).replace('{c}',d.confidence||''))}
+function askCrop(d,file){const h=L==='hi',nm=c=>esc(h?c.name_hi:c.name),btn=(c,big)=>`<button class="btn${big?'':' o'}" data-k="${esc(c.key)}" style="${big?'width:100%;font-size:17px;padding:12px':''}">${nm(c)}</button>`;
+  $('askOpts').innerHTML=d.options.map(c=>btn(c,true)).join('');
+  $('askAll').innerHTML=d.all.filter(c=>!d.options.some(o=>o.key===c.key)).map(c=>btn(c,false)).join('');
+  $('askCrop').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{$('askCrop').close();scan(file,b.dataset.k)});
+  $('askCrop').showModal()}
+$('askX').onclick=()=>$('askCrop').close();
+async function scan(file,crop){
+  const fd=new FormData();fd.append('file',file);if(crop)fd.append('crop',crop);LASTFILE=file;if(CUR){fd.append('lat',CUR.lat);fd.append('lon',CUR.lon);fd.append('place',CUR.place||'')}$('ov').style.display='flex';
+  try{const d=await (await fetch('/predict',{method:'POST',body:fd})).json();
+    if(d.error_code){err(d);return}
+    if(d.ask_crop){askCrop(d,file);return}
+    R=d;ADV={en:d.advice_en,hi:d.advice_hi,ai:{}};fbReset();$('calcLnk').href='/calculator?cls='+encodeURIComponent(d.class_name);$('orig').src=URL.createObjectURL(file);
+    $('hmf').style.display=d.heatmap?'':'none';if(d.heatmap)$('hm').src=d.heatmap;
+    $('res').style.display='block';render();saveNote();ensureAdv();$('res').scrollIntoView({behavior:'smooth'});
+  }catch(e){alert(t('e_server'))}finally{$('ov').style.display='none';$('file').value=''}
+}
+$('scanBtn').onclick=()=>$('choose').showModal();$('chX').onclick=()=>$('choose').close();
+$('optGal').onclick=()=>{$('choose').close();$('file').click()};
+$('file').onchange=e=>e.target.files[0]&&scan(e.target.files[0]);
+function closeCam(){if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;$('cam').close()}
+$('optCam').onclick=async()=>{$('choose').close();
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});$('vid').srcObject=stream;$('cam').showModal()}catch(e){alert(t('e_cam'))}};
+$('camX').onclick=closeCam;
+$('snap').onclick=()=>{const v=$('vid'),c=$('cv');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  c.toBlob(b=>{closeCam();scan(new File([b],'leaf.jpg',{type:'image/jpeg'}))},'image/jpeg',.92)};
+
+// ---- search + voice ----
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function runSearch(){
+  const q=$('q').value.trim().toLowerCase(),box=$('sr'),h=L==='hi';
+  if(!q){box.style.display='none';return}
+  const has=s=>String(s||'').toLowerCase().includes(q),nm=c=>h?c.name_hi:c.name,u=k=>encodeURIComponent(k);
+  const crops=CROPS.filter(c=>has(c.name)||has(c.name_hi)).slice(0,5),ids=new Set(crops.map(c=>c.key)),dis=[];
+  CROPS.forEach(c=>{if(!ids.has(c.key))c.diseases.forEach(d=>{if(has(d.name)||has(d.name_hi))dis.push({c,d})})});
+  let html=crops.map(c=>`<a class="sr-crop" href="/crop/${u(c.key)}">${c.emoji} ${esc(nm(c))}</a><div>${c.diseases.map(d=>`<a class="m" href="/crop/${u(c.key)}?d=${u(d.cls)}">${esc(h?d.name_hi:d.name)}</a>`).join('')}</div>`).join('');
+  if(dis.length)html+=`<div class="lbl" style="margin-top:12px">${t('sDis')}</div>`+dis.slice(0,8).map(z=>`<a class="m" href="/crop/${u(z.c.key)}?d=${u(z.d.cls)}">${esc(nm(z.c))} · ${esc(h?z.d.name_hi:z.d.name)}</a>`).join('');
+  box.innerHTML=html||`<p class="sub" style="margin:0">${t('sNone')}</p>`;box.style.display='block';
+}
+function goFirst(){const a=$('sr').querySelector('a');if(a)location.href=a.href}
+$('q').addEventListener('input',runSearch);$('q').addEventListener('focus',runSearch);
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)goFirst()});$('go').onclick=goFirst;
+document.addEventListener('click',e=>{if(!e.target.closest('.sw'))$('sr').style.display='none'});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)$('mic').style.display='none';else $('mic').onclick=()=>{const r=new SR();r.lang=L==='hi'?'hi-IN':'en-IN';
+  r.onresult=e=>{$('q').value=e.results[0][0].transcript;runSearch()};r.onerror=()=>alert(t('e_mic'));r.onend=()=>$('mic').textContent='🎤';$('mic').textContent='🔴';r.start()};
+
+// ---- weather (GPS, fallback to default city) ----
+async function weather(lat,lon,label){CUR={lat,lon,label,place:label==='Your location'?'':label};
+  if(label==='Your location')fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`).then(r=>r.json()).then(j=>{CUR.place=j.city||j.locality||j.principalSubdivision||''}).catch(()=>{});
+  try{const j=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`)).json();
+    const c=j.current;WX={t:c.temperature_2m,h:c.relative_humidity_2m,w:c.wind_speed_10m,c:c.weather_code,label};renderWx();
+  }catch(e){if(!WX){$('wdesc').textContent=t('wx_err');$('loc').textContent=label==='Your location'?t('yourLoc'):label}}
+}
+const D=[{{ lat }},{{ lon }},'{{ city }}'];
+const SAVED=JSON.parse(localStorage.getItem('loc')||'null');
+if(SAVED)weather(SAVED.lat,SAVED.lon,SAVED.label);else if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>weather(p.coords.latitude,p.coords.longitude,'Your location'),()=>weather(...D),{timeout:4000});else weather(...D);
+setTimeout(()=>{if(!WX)weather(...D)},5000);
+let LATEST=[];
+function renderLatest(){$('latest').innerHTML=LATEST.length?LATEST.map(p=>`<a href="/community/${p.id}" class="sub" style="display:block;margin-top:8px;color:inherit;text-decoration:none"><b>${esc(p.title)}</b><br>💬 ${p.n} · ${esc(p.author)}</a>`).join(''):`<p class="sub">${t('noPosts')}</p>`}
+fetch('/api/posts?limit=3').then(r=>r.json()).then(p=>{LATEST=p;renderLatest()}).catch(()=>{});
+// ---- crop encyclopedia ----
+let CROPS=[];
+let HCAT='all';
+function renderCrops(){const slug=k=>k.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''),cats=['all','veg','fruit','grain','cash','other'].filter(c=>c==='all'||CROPS.some(z=>z.cat===c));
+  $('catChips').innerHTML=cats.map(c=>`<button class="cchip ${c===HCAT?'on':''}" data-c="${c}">${t('cat'+c)}</button>`).join('');
+  $('catChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{HCAT=b.dataset.c;renderCrops()});
+  $('cropGrid').innerHTML=CROPS.filter(c=>HCAT==='all'||c.cat===HCAT).map((c,i)=>`<a class="tile" style="--i:${i}" href="/crop/${encodeURIComponent(c.key)}"><span class="em">${c.emoji}</span><img src="/static/img/crops/${slug(c.key)}.jpg" alt="" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()"><b>${esc(L==='hi'?c.name_hi:c.name)}</b></a>`).join('')}
+function openCrop(i){const c=CROPS[i],h=L==='hi';
+  $('cropBody').innerHTML=`<h2 style="margin:0">${c.emoji} ${esc(h?c.name_hi:c.name)}</h2>${c.cool?`<span class="chip" style="display:inline-block;margin-top:6px">❄️ ${t('cool')}</span>`:''}
+  <div class="dsec" style="background:#e5f5e0"><b>${t('care')}</b><br>${esc(h?c.care_hi:c.care)}</div>
+  <div class="dsec" style="background:#fff1c2"><b>${t('cSeason')}</b><br>${esc(h?c.season_hi:c.season)}</div>
+  <div class="dsec" style="background:#ffdad6"><b>${t('cDis')}</b>${c.diseases.length?c.diseases.map(d=>`<div style="margin-top:8px">• <b>${esc(h?d.name_hi:d.name)}</b><br><span class="sub">${esc(h?d.remedy_hi:d.remedy)}</span></div>`).join(''):`<br>${t('cNone')}`}</div>
+  <p class="sub" style="margin:10px 0 0">${t('cNote')}</p>`;$('cropDlg').showModal()}
+$('cdX').onclick=()=>$('cropDlg').close();
+fetch('/api/crops').then(r=>r.json()).then(c=>{CROPS=c;renderCrops()}).catch(()=>{});
+apply();
+document.addEventListener('langchange',()=>{L=localStorage.getItem('lang')==='hi'?'hi':'en';apply();ensureAdv();runSearch()});
+window.chatContext=()=>R?R.class_name:'';
+if(new URLSearchParams(location.search).get('scan'))setTimeout(()=>$('choose').showModal(),300);
+</script>
+</body>
+</html>

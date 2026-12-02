@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Scan Report</title>
+<style>
+:root{--p:#1b6b3a;--pc:#b7f1c1;--sc:#eef2e8;--sch:#e3e9dc;--tv:#424940;--o:#c2c9bd}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,system-ui,"Noto Sans Devanagari",sans-serif;background:#f8f9fa;color:#191d17}
+button{font:inherit;cursor:pointer;border:0}a{color:inherit;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#fff;border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:40}
+h1{font-size:20px;margin:0;font-weight:600}
+#kBtn{background:linear-gradient(90deg,#fb923c,#f97316);color:#fff;border-radius:20px;padding:8px 18px;font-weight:700;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--sc);border-radius:24px;padding:16px;margin-bottom:14px;box-shadow:0 4px 8px #0001}
+.btn{background:var(--p);color:#fff;border-radius:20px;padding:10px 18px;font-weight:500}.btn.o{background:#fff;color:var(--p);border:1px solid var(--o)}
+.sub{color:var(--tv);font-size:14px}.chip{background:var(--pc);color:#00210b;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px}
+.item{display:flex;gap:14px;align-items:center}.item img,.item .ph{width:76px;height:76px;border-radius:16px;object-fit:cover;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.sec{border-radius:16px;padding:14px;margin-top:12px}.sec h4{margin:0 0 6px;font-weight:600}.sec p{margin:0;font-size:14px;line-height:1.55}
+.bar{height:8px;border-radius:4px;background:var(--sch);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--p)}
+.big{width:100%;border-radius:20px;aspect-ratio:4/3;object-fit:cover;margin:10px 0}
+</style><link rel="stylesheet" href="/static/css/theme.css">
+</head><body>
+<header><h1><a href="/history">← <span data-t="back"></span></a></h1><div class="hr" id="hr"><button id="kBtn" style="display:none"></button></div></header>
+<main id="main"></main>
+<script src="/static/js/auth.js"></script>
+<script src="/static/js/chat.js"></script>
+<script src="/static/js/nav.js"></script>
+<script>
+const SID={{ sid }};
+const T={en:{back:"History",kisan:"🇮🇳 किसान मोड",care:"Daily Care",remedy:"Home Remedy",med:"Shop Medicine",adv:"AI Expert Advice",top3:"Top 3 predictions",nf:"This report was not found. Please sign in with the account that made the scan.",err:"Could not load. Please try again."},
+hi:{back:"हिस्ट्री",kisan:"🇬🇧 English",care:"रोज़ की देखभाल",remedy:"घरेलू उपाय",med:"दुकान की दवा",adv:"AI विशेषज्ञ सलाह",top3:"शीर्ष 3 अनुमान",nf:"यह रिपोर्ट नहीं मिली। कृपया उसी खाते से साइन इन करें जिससे स्कैन किया था।",err:"लोड नहीं हो सका। कृपया दोबारा कोशिश करें।"}};
+const $=id=>document.getElementById(id);
+let L=localStorage.getItem('lang')==='hi'?'hi':'en';const t=k=>T[L][k];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=d=>new Date(d).toLocaleString(L==='hi'?'hi-IN':'en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function apply(){document.documentElement.lang=L;localStorage.setItem('lang',L);document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('kBtn').textContent=t('kisan');if(window.authLang)authLang();draw()}
+$('kBtn').onclick=()=>{L=L==='hi'?'en':'hi';apply()};
+let R=null,MSG='';
+function draw(){
+  const m=$('main'),h=L==='hi';if(!R){m.innerHTML=MSG?`<div class="card"><p>${MSG}</p></div>`:'';return}
+  const g=(a,b)=>h&&R[b]?R[b]:R[a];
+  m.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(g('plant_name','plant_name_hi'))}</h2><span class="chip">${R.confidence.toFixed(2)}%</span></div>
+   <h3 style="color:#ba1a1a;margin:8px 0 0">${esc(g('disease_name','disease_name_hi'))}</h3><div class="sub">${fmt(R.created)}${R.place?' · '+esc(R.place):''}</div>
+   ${R.image?`<img class="big" src="${esc(R.image)}">`:''}<h4 style="margin:0 0 6px">${t('top3')}</h4>
+   ${R.top3.map(x=>`<div class="sub">${esc(h?x.plant_hi:x.plant)} — ${esc(h?x.disease_hi:x.disease)} <b>${x.pct}%</b></div><div class="bar"><i style="width:${x.pct}%"></i></div>`).join('')}
+   <div class="sec" style="background:#e5f5e0"><h4>${t('care')}</h4><p>${esc(g('daily_need','daily_need_hi'))}</p></div>
+   <div class="sec" style="background:#ffdad6"><h4>${t('remedy')}</h4><p>${esc(g('home_remedy','home_remedy_hi'))}</p></div>
+   <div class="sec" style="background:#fff1c2"><h4>${t('med')}</h4><p>${esc(g('shop_medicine','shop_medicine_hi'))}</p></div>
+   <div class="sec" style="background:#ece6f7"><h4>✨ ${t('adv')}</h4><p>${esc(h?R.advice_hi:R.advice_en)}</p></div></div>`;
+}
+async function load(){
+  try{const r=await fetch('/api/report/'+SID);if(!r.ok){R=null;MSG=t('nf');draw();return}R=await r.json();draw()}catch(e){MSG=t('err');draw()}
+}
+document.addEventListener('authchange',load);apply();load();
+document.addEventListener('langchange',()=>{L=localStorage.getItem('lang')==='hi'?'hi':'en';apply();});
+</script></body></html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Admin - Crop Disease Detection</title>
+<style>
+:root{--p:#1b6b3a;--pc:#b7f1c1;--sc:#eef2e8;--sch:#e3e9dc;--tv:#424940;--o:#c2c9bd}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,system-ui,sans-serif;background:#f8f9fa;color:#191d17}button,select{font:inherit}button{cursor:pointer;border:0}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#14532d;color:#fff}h1{font-size:19px;margin:0}
+nav{display:flex;gap:8px;padding:12px 20px;background:#fff;border-bottom:1px solid #e5e7eb;flex-wrap:wrap}nav button{background:#fff;border:1px solid var(--o);border-radius:20px;padding:8px 18px}nav button.on{background:var(--p);color:#fff;border-color:var(--p)}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}.card{background:var(--sc);border-radius:20px;padding:16px;margin-bottom:14px}.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.kp div{background:var(--sc);border-radius:18px;padding:14px}.kp b{display:block;font-size:28px}.sub{color:var(--tv);font-size:13px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.bar span{width:150px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{display:block;height:14px;background:var(--p);border-radius:7px}.bar em{font-style:normal;color:var(--tv)}
+.cols{display:flex;align-items:flex-end;gap:6px;height:120px}.cols div{flex:1;text-align:center;font-size:10px;color:var(--tv)}.cols i{display:block;background:#2563eb;border-radius:4px 4px 0 0;margin:0 auto 2px;width:70%}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 6px;border-bottom:1px solid var(--sch);text-align:left;vertical-align:top}
+.btn{background:var(--p);color:#fff;border-radius:16px;padding:7px 14px}.btn.o{background:#fff;color:var(--p);border:1px solid var(--o)}.btn.r{background:#ba1a1a}
+.fb{display:flex;gap:14px;flex-wrap:wrap}.fb img{width:180px;height:180px;object-fit:cover;border-radius:14px}select{border:1px solid var(--o);border-radius:12px;padding:6px 10px;background:#fff;max-width:100%}
+</style></head><body>
+<header><h1>🌱 Crop Disease Detection - Admin</h1><span>{{ name }}</span></header>
+{% if not ok %}
+<main><div class="card"><h2>Admin sign-in needed</h2><p>This site has no login of its own. Open the user site at <b>http://localhost:5001</b>, sign in with the admin Google account (the one in <code>ADMIN_EMAILS</code>), then reload this page. Use <b>localhost</b> (not 127.0.0.1) on both.</p></div></main>
+{% else %}
+<nav><button data-tab="dash" class="on">📊 Dashboard</button><button data-tab="fb">🖼️ Feedback review</button><button data-tab="mg">👥 Users & community</button></nav>
+<main id="m"></main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let TAB='dash',S=null,FB=[],CL=[],MG=null,FBS='pending',DIS='';
+const bars=(rows,lab,max)=>{const m=Math.max(1,...rows.map(r=>r.n));return rows.length?rows.map(r=>`<div class="bar"><span title="${esc(lab(r))}">${esc(lab(r))}</span><i style="width:${Math.max(3,r.n/m*(max||100))}%"></i><em>${r.n}</em></div>`).join(''):'<p class="sub">No data yet.</p>'};
+async function get(u){const r=await fetch(u);return r.json()}
+async function dash(){
+  S=S||await get('/api/stats');const s=S,tot=s.fb_yes+s.fb_no,acc=tot?Math.round(s.fb_yes/tot*100):null;
+  const ad=s.area_disease,dis=[...new Set(ad.map(x=>x.d))].sort(),sel=DIS?ad.filter(x=>x.d===DIS):ad;
+  const byArea={};sel.forEach(x=>byArea[x.area]=(byArea[x.area]||0)+x.n);const areaRows=Object.entries(byArea).map(([a,n])=>({a,n})).sort((x,y)=>y.n-x.n).slice(0,10);
+  const top={};ad.forEach(x=>{(top[x.area]=top[x.area]||[]).push(x)});
+  const mx=Math.max(1,...s.daily.map(d=>d.n));
+  $('m').innerHTML=`<div class="kp"><div><b>${s.scans}</b>Total scans</div><div><b>${s.avg_conf}%</b>Avg confidence</div><div><b>${s.users}</b>Users</div><div><b>${s.posts}</b>Posts (${s.comments} replies)</div>
+   <div><b>${acc===null?'-':acc+'%'}</b>Helpful feedback (${tot} votes)</div><div><b>${s.scans-s.healthy}</b>Diseased scans</div></div>
+   <div class="two"><div class="card"><h3 style="margin:0 0 8px">Most common diseases</h3>${bars(s.by_disease,r=>r.plant+' - '+r.disease)}</div>
+   <div class="card"><h3 style="margin:0 0 8px">Scans per day (last 14 days)</h3><div class="cols">${s.daily.map(d=>`<div><i style="height:${Math.max(4,d.n/mx*100)}px"></i>${d.n}<br>${d.d.slice(5)}</div>`).join('')||'<p class="sub">No data yet.</p>'}</div></div></div>
+   <div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Where is each disease spreading?</h3>
+    <select id="dsel"><option value="">All diseases</option>${dis.map(d=>`<option ${d===DIS?'selected':''}>${esc(d)}</option>`).join('')}</select></div>${bars(areaRows,r=>r.a)}</div>
+   <div class="card"><h3 style="margin:0 0 8px">Top diseases in each area</h3><table><tr><th>Area</th><th>Top diseases (cases)</th></tr>${Object.entries(top).slice(0,15).map(([a,l])=>`<tr><td>${esc(a)}</td><td>${l.slice(0,3).map(x=>esc(x.d)+' ('+x.n+')').join(', ')}</td></tr>`).join('')||'<tr><td colspan="2" class="sub">No data yet.</td></tr>'}</table></div>`;
+  $('dsel').onchange=e=>{DIS=e.target.value;dash()};
+}
+async function fbv(){
+  CL=CL.length?CL:await get('/api/classes');FB=await get('/api/feedback?status='+FBS);
+  $('m').innerHTML=`<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn ${FBS==='pending'?'':'o'}" id="fp">Pending</button><button class="btn ${FBS==='done'?'':'o'}" id="fd">Reviewed</button><a class="btn o" style="text-decoration:none" href="/export.zip">⬇ Export reviewed photos (zip for retraining)</a></div>`+
+   (FB.length?FB.map(f=>`<div class="card fb"><div>${f.image?`<img src="${esc(f.image)}">`:'<p class="sub">no photo</p>'}</div><div style="flex:1;min-width:220px"><b>Model said:</b> ${esc(f.predicted)} (${f.confidence??'?'}%)<br>
+    <span class="sub">${esc(f.created)}${f.note?' · User note: '+esc(f.note):''}</span>${f.reviewed?`<p><b>Correct class:</b> ${esc(f.correct_class||'(discarded)')}</p>`:`<p><select id="c${f.id}"><option value="">What is the correct class?</option>${CL.map(c=>`<option value="${esc(c.cls)}">${esc(c.name)}</option>`).join('')}</select></p>
+    <button class="btn" data-a="correct" data-i="${f.id}">Save correct class</button> <button class="btn o" data-a="right" data-i="${f.id}">Model was right</button> <button class="btn r" data-a="discard" data-i="${f.id}">Discard</button>`}</div></div>`).join(''):'<div class="card"><p>Nothing here.</p></div>');
+  $('fp').onclick=()=>{FBS='pending';fbv()};$('fd').onclick=()=>{FBS='done';fbv()};
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const id=b.dataset.i,a=b.dataset.a,cc=$('c'+id)?$('c'+id).value:'';if(a==='correct'&&!cc){alert('Pick the correct class first.');return}
+    await fetch('/api/feedback/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:a,correct_class:cc})});fbv()});
+}
+async function mgv(){
+  MG=await get('/api/manage');
+  $('m').innerHTML=`<div class="card"><h3 style="margin:0 0 6px">Users</h3><table><tr><th>Name</th><th>Email</th><th>Scans</th><th>Expert badge</th></tr>${MG.users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.n}</td>
+    <td><button class="btn ${u.is_expert?'':'o'}" data-x="${u.id}" data-v="${u.is_expert?0:1}">${u.is_expert?'✔ Expert (remove)':'Make expert'}</button></td></tr>`).join('')}</table></div>
+   <div class="card"><h3 style="margin:0 0 6px">Posts</h3><table>${MG.posts.map(p=>`<tr><td><a href="http://localhost:5001/community/${p.id}" target="_blank">${esc(p.title)}</a><div class="sub">${esc(p.name)} · ${esc(p.created)} · ${p.n} replies</div></td><td><button class="btn r" data-p="${p.id}">Delete</button></td></tr>`).join('')||'<tr><td class="sub">No posts.</td></tr>'}</table></div>
+   <div class="card"><h3 style="margin:0 0 6px">Latest replies</h3><table>${MG.comments.map(c=>`<tr><td>${esc(c.body)}<div class="sub">${esc(c.name)} · on post #${c.post_id}</div></td><td><button class="btn r" data-c="${c.id}">Delete</button></td></tr>`).join('')||'<tr><td class="sub">No replies.</td></tr>'}</table></div>`;
+  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{await fetch(`/api/users/${b.dataset.x}/expert`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({value:+b.dataset.v})});mgv()});
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{if(confirm('Delete this post and its replies?')){await fetch('/api/posts/'+b.dataset.p,{method:'DELETE'});mgv()}});
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{if(confirm('Delete this reply?')){await fetch('/api/comments/'+b.dataset.c,{method:'DELETE'});mgv()}});
+}
+function show(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));({dash,fb:fbv,mg:mgv})[TAB]().catch(()=>{$('m').innerHTML='<div class="card"><p>Could not load. Is the admin session still valid?</p></div>'})}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;S=null;show()});show();
+</script>
+{% endif %}
+</body></html>

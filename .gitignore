@@ -1,0 +1,6 @@
+.env
+static/uploads/
+*.db
+__pycache__/
+.DS_Store
+*_before_fix.*
