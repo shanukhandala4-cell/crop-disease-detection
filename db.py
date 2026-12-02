@@ -1,7 +1,10 @@
 import os, sqlite3
 from datetime import datetime, timezone
 
-DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "krishi.db")
+# Local par database project folder me banta hai. Azure par DATA_DIR (jaise /home/data) me, taaki restart par na mite.
+DATA_DIR = os.environ.get("DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
+os.makedirs(DATA_DIR, exist_ok=True)
+DB = os.path.join(DATA_DIR, "krishi.db")
 
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
